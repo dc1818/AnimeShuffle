@@ -91,7 +91,7 @@ function Fixture() {
                 <WatchlistCover priority={id < 8} anime={anime} />
                 <div className="saved-content">
                   <div className="saved-meta">
-                    <h3>
+                    <h3 className="saved-title">
                       <AnimeTitle anime={anime} />
                     </h3>
                     <p className="saved-format">
@@ -113,21 +113,21 @@ function Fixture() {
                         stories about friendship.
                       </p>
                     )}
-                    <span className="saved-source">
-                      {id % 2 ? "Shuffle + MAL" : "Anime Shuffle"}
-                    </span>
                   </div>
-                  <div className="saved-footer">
-                    <button className="outline details-toggle">
-                      More details
-                    </button>
-                    <details className="saved-menu">
-                      <summary aria-label="Card actions">⋯</summary>
-                      <div className="saved-menu-panel">
-                        <button>Remove</button>
-                      </div>
-                    </details>
-                  </div>
+                </div>
+                <div className="saved-footer">
+                  <span className="saved-source">
+                    {id % 2 ? "Shuffle + MAL" : "Anime Shuffle"}
+                  </span>
+                  <button className="outline details-toggle">
+                    More details
+                  </button>
+                  <details className="saved-menu">
+                    <summary aria-label="Card actions">⋯</summary>
+                    <div className="saved-menu-panel">
+                      <button>Remove</button>
+                    </div>
+                  </details>
                 </div>
               </article>
             );

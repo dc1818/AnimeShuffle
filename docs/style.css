@@ -5797,6 +5797,16 @@ summary:focus-visible {
   justify-content: center;
   margin-top: 24px;
 }
+.watchlist-more-heading {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 8px 0;
+  border-bottom: 1px solid #344e5e;
+  color: #b5d5e6;
+  font-size: 13px;
+  font-weight: 600;
+  scroll-margin-top: 24px;
+}
 .watchlist-page .watchlist-grid {
   max-width: none;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -5806,7 +5816,8 @@ summary:focus-visible {
 .watchlist-page .saved-card {
   display: grid;
   grid-template-columns: 104px minmax(0, 1fr);
-  gap: 14px;
+  grid-template-rows: 1fr auto;
+  gap: 8px 14px;
   padding: 12px;
   border-radius: 12px;
   overflow: visible;
@@ -5817,6 +5828,8 @@ summary:focus-visible {
   z-index: 3;
 }
 .watchlist-page .saved-image {
+  grid-column: 1;
+  grid-row: 1;
   width: 104px;
   aspect-ratio: 2 / 3;
   border-radius: 6px;
@@ -5826,31 +5839,52 @@ summary:focus-visible {
   object-fit: contain;
 }
 .watchlist-page .saved-content {
+  grid-column: 2;
+  grid-row: 1;
   padding: 0;
-  gap: 10px;
   min-width: 0;
-  align-self: stretch;
 }
 .watchlist-page .saved-meta {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
 }
 .watchlist-page .saved-meta :is(h3, p) {
   margin: 0;
 }
-.watchlist-page .saved-content h3 {
+.watchlist-page .saved-title {
   font-size: 16px;
-  line-height: 1.35;
+  line-height: 1.25;
+  min-height: 2lh;
   overflow-wrap: anywhere;
 }
+.watchlist-page .saved-title > span:first-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.watchlist-page .saved-title:has(.english-title) > span:first-child {
+  -webkit-line-clamp: 1;
+}
 .watchlist-page .saved-content .english-title {
-  margin-top: 3px;
+  margin-top: 2px;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .watchlist-page .saved-content p {
   font-size: 13px;
-  line-height: 1.45;
+  line-height: 1.4;
+}
+.watchlist-page .saved-facts {
+  display: grid;
+  gap: 2px;
+  min-height: calc(3 * 1.4em + 4px);
+  align-content: start;
+  font-size: 13px;
 }
 .watchlist-page .saved-content .saved-match-reason {
   color: #aeddf1;
@@ -5866,11 +5900,23 @@ summary:focus-visible {
   color: #d9eaf5;
 }
 .watchlist-page .saved-footer {
-  flex-direction: row;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 122px 44px;
   align-items: center;
-  justify-content: space-between;
-  padding-top: 0;
+  margin-top: 0;
+  padding-top: 4px;
+  border-top: 1px solid #344e5e80;
   gap: 6px;
+}
+.watchlist-page .saved-footer .saved-source {
+  justify-self: start;
+  align-self: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .watchlist-page .saved-footer .details-toggle {
   margin: 0;
@@ -5878,7 +5924,7 @@ summary:focus-visible {
   padding: 8px 10px;
   font-size: 13px;
   width: auto;
-  flex: 1;
+  white-space: nowrap;
   gap: 5px;
   justify-content: center;
   border-color: #669dbb;
@@ -5952,20 +5998,21 @@ summary:focus-visible {
 .watchlist-page .watchlist-list {
   grid-template-columns: 1fr;
 }
-.watchlist-page .watchlist-list .saved-card {
-  grid-template-columns: 80px minmax(0, 1fr);
-}
-.watchlist-page .watchlist-list .saved-image {
-  width: 80px;
-}
-.watchlist-page .watchlist-list .saved-content {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-}
-.watchlist-page .watchlist-list .saved-footer {
-  margin-top: 0;
-  min-width: 185px;
+@media (min-width: 701px) {
+  .watchlist-page .watchlist-list .saved-card {
+    grid-template-columns: 80px minmax(0, 1fr) 260px;
+    grid-template-rows: 1fr;
+    align-items: center;
+  }
+  .watchlist-page .watchlist-list .saved-image {
+    width: 80px;
+  }
+  .watchlist-page .watchlist-list .saved-footer {
+    grid-column: 3;
+    grid-row: 1;
+    border-top: 0;
+    padding-top: 0;
+  }
 }
 @media (max-width: 1100px) {
   .watchlist-page .watchlist-grid {
@@ -6014,15 +6061,6 @@ summary:focus-visible {
   .watchlist-page .saved-image,
   .watchlist-page .watchlist-list .saved-image {
     width: 88px;
-  }
-  .watchlist-page .saved-content,
-  .watchlist-page .watchlist-list .saved-content {
-    display: flex;
-  }
-  .watchlist-page .saved-footer,
-  .watchlist-page .watchlist-list .saved-footer {
-    margin-top: auto;
-    min-width: 0;
   }
   .watchlist-page .saved-genres {
     font-size: 12px;
@@ -8788,7 +8826,19 @@ html:has(.watchlist-page) { scrollbar-gutter: stable; }
   height: auto;
   aspect-ratio: auto;
 }
-.watchlist-page .saved-card:has(.trailer-panel:not([hidden])) .saved-content { grid-column: 1 / -1; }
+.watchlist-page .saved-card:has(.trailer-panel:not([hidden])) {
+  grid-template-rows: auto auto auto;
+}
+.watchlist-page .saved-card:has(.trailer-panel:not([hidden])) .saved-content {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.watchlist-page .saved-card:has(.trailer-panel:not([hidden])) .saved-footer {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  border-top: 1px solid #344e5e80;
+  padding-top: 4px;
+}
 /* Let playback feedback and the spoiler notice take their own space below the
    200px player, including wrapped feedback text. */
 .watchlist-page .saved-image:has(.trailer-panel:not([hidden])) > img,

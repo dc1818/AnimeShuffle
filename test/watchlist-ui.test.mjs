@@ -24,10 +24,15 @@ test("Watchlist stays interactive during ranking; filters and revisits reuse sco
     this.removeAttribute("open");
   };
   let scrolledTo;
-  const scrollAdjustments = [];
-  window.scrollBy = (options) => scrollAdjustments.push(options);
   window.HTMLElement.prototype.scrollIntoView = function () {
     scrolledTo = this;
+  };
+  const getBounds = window.HTMLElement.prototype.getBoundingClientRect;
+  window.HTMLElement.prototype.getBoundingClientRect = function () {
+    const bounds = getBounds.call(this);
+    return this.classList.contains("watchlist-more-heading")
+      ? { ...bounds, top: window.innerHeight }
+      : bounds;
   };
   const observers = [];
   globalThis.IntersectionObserver = class {
@@ -245,14 +250,19 @@ test("Watchlist stays interactive during ranking; filters and revisits reuse sco
     );
     await act(async () => more.click());
     assert.equal(document.querySelectorAll(".saved-card").length, 120);
+    const firstCard = document.querySelector(".saved-card");
     const lastCard = [...document.querySelectorAll(".saved-card")].at(-1);
-    let measures = 0;
-    lastCard.getBoundingClientRect = () => ({ top: measures++ ? -800 : 500 });
     await act(async () => more.click());
-    assert.ok(lastCard.isConnected, "Keeps the current titles when sliding the page");
-    assert.equal(document.querySelectorAll(".saved-card").length, 120);
-    assert.equal(scrolledTo, undefined, "Show more never jumps to the top");
-    assert.deepEqual(scrollAdjustments, [{ top: -1300, behavior: "instant" }]);
+    const marker = document.querySelector(".watchlist-more-heading");
+    assert.equal(document.querySelector(".saved-card"), firstCard);
+    assert.equal(lastCard.nextElementSibling, marker);
+    assert.equal(marker.textContent.trim(), "More titles · 121–180");
+    assert.equal(document.querySelectorAll(".saved-card").length, 180);
+    assert.equal(scrolledTo, marker, "Show more scrolls forward to the new cards");
+    assert.equal(document.activeElement, marker);
+    await act(async () => more.click());
+    assert.equal(document.querySelectorAll(".saved-card").length, 218);
+    assert.match(scrolledTo.textContent, /More titles · 181–218/);
     const jump = [...document.querySelectorAll("button")].find((b) =>
       b.textContent.includes("Jump to bottom"),
     );

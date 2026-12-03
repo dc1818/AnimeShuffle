@@ -13,40 +13,33 @@ export function WatchlistGrid({ className, children }) {
     const heights = new Map();
     let applied = 0;
     const measure = () => {
-      const cards = new Set(grid.children);
+      const cards = new Set(grid.querySelectorAll(":scope > .saved-card"));
       for (const card of heights.keys()) {
         if (!cards.has(card)) heights.delete(card);
       }
       for (const card of cards) {
         if (card.querySelector(".trailer-panel:not([hidden])")) continue;
-        const content = card.querySelector(".saved-content");
-        const meta = content?.querySelector(".saved-meta");
-        const footer = content?.querySelector(".saved-footer");
+        const meta = card.querySelector(".saved-meta");
+        const footer = card.querySelector(".saved-footer");
         const cover = card.querySelector(".saved-image");
         if (!meta || !footer || !cover) continue;
-        const contentStyle = view.getComputedStyle(content);
-        const metaHeight = meta.getBoundingClientRect().height;
-        const footerHeight = footer.getBoundingClientRect().height;
-        const contentHeight =
-          contentStyle.display === "grid"
-            ? Math.max(metaHeight, footerHeight)
-            : metaHeight +
-              footerHeight +
-              (parseFloat(contentStyle.rowGap) || 0);
         const style = view.getComputedStyle(card);
+        const mainHeight = Math.max(
+          meta.getBoundingClientRect().height,
+          cover.getBoundingClientRect().height,
+        );
+        const footerHeight = footer.getBoundingClientRect().height;
+        const inline = view.getComputedStyle(footer).gridRowStart === "1";
+        const contentHeight = inline
+          ? Math.max(mainHeight, footerHeight)
+          : mainHeight + footerHeight + (parseFloat(style.rowGap) || 0);
         const inset = [
           "paddingTop",
           "paddingBottom",
           "borderTopWidth",
           "borderBottomWidth",
         ].reduce((sum, key) => sum + (parseFloat(style[key]) || 0), 0);
-        heights.set(
-          card,
-          Math.ceil(
-            Math.max(contentHeight, cover.getBoundingClientRect().height) +
-              inset,
-          ),
-        );
+        heights.set(card, Math.ceil(contentHeight + inset));
       }
       const height = Math.max(0, ...heights.values());
       if (height !== applied) {

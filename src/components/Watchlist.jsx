@@ -6,7 +6,7 @@ import {
 import { genreLabel } from "../lib/genres.js";
 import { AnimeTitle } from "./AnimeTitle.jsx";
 import { primaryTitle, englishTitle } from "../lib/titles.js";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   orderWatchlist,
   watchlistTimestamp,
@@ -89,9 +89,9 @@ function WatchlistView({ state, store, onDiscover, memory }) {
   const [visibleCount, setVisibleCount] = useState(memory.visibleCount || 60);
   const [pageStart, setPageStart] = useState(memory.pageStart || 0);
   const [layout, setLayout] = useState(memory.layout || "grid");
+  const [moreFrom, setMoreFrom] = useState(null);
+  const moreHeading = useRef(null);
   const top = useRef(null);
-  const lastVisibleCard = useRef(null);
-  const loadMoreAnchor = useRef(null);
   const restored = useRef(false);
   useLayoutEffect(() => {
     Object.assign(memory, {
@@ -124,14 +124,12 @@ function WatchlistView({ state, store, onDiscover, memory }) {
     };
   }, [memory]);
   useLayoutEffect(() => {
-    if (!loadMoreAnchor.current) return;
-    const { card, top } = loadMoreAnchor.current;
-    loadMoreAnchor.current = null;
-    if (card.isConnected) {
-      const shift = card.getBoundingClientRect().top - top;
-      if (shift) window.scrollBy({ top: shift, behavior: "instant" });
-    }
-  }, [pageStart, visibleCount]);
+    const heading = moreHeading.current;
+    if (!heading) return;
+    if (heading.getBoundingClientRect().top > window.innerHeight / 3)
+      heading.scrollIntoView({ block: "start", behavior: "instant" });
+    heading.focus({ preventScroll: true });
+  }, [moreFrom]);
   const bottom = useRef(null);
   const [jumpRequested, setJumpRequested] = useState(false);
   useEffect(() => {
@@ -184,6 +182,7 @@ function WatchlistView({ state, store, onDiscover, memory }) {
     }
     setVisibleCount(60);
     setPageStart(0);
+    setMoreFrom(null);
   }, [tab, sort, query, release, preferences, genre]);
   // Render saved titles immediately, then apply personalized ordering when ready.
   const effectiveSort = sort === "match" && !scores ? "newest" : sort;
@@ -436,6 +435,7 @@ function WatchlistView({ state, store, onDiscover, memory }) {
             onClick={() => {
               setPageStart(Math.max(0, items.length - 60));
               setVisibleCount(60);
+              setMoreFrom(null);
               setJumpRequested("bottom");
             }}
           >
@@ -648,6 +648,7 @@ function WatchlistView({ state, store, onDiscover, memory }) {
             onClick={() => {
               setPageStart(Math.max(0, start - 60));
               setVisibleCount(60);
+              setMoreFrom(null);
               setJumpRequested("top");
             }}
           >
@@ -659,43 +660,59 @@ function WatchlistView({ state, store, onDiscover, memory }) {
         className={`watchlist-grid ${layout === "list" ? "watchlist-list" : ""}`}
       >
         {items.slice(start, end).map(({ anime, addedAt, site, mal }, index) => (
-          <article
-            className="saved-card"
-            key={anime.id}
-            ref={index === end - start - 1 ? lastVisibleCard : null}
-          >
-            <WatchlistCover
-              key={anime.image}
-              anime={anime}
-              priority={index < 8}
-            />
-            <div className="saved-content">
-              <div className="saved-meta">
-                <h3>
-                  <AnimeTitle anime={anime} />
-                </h3>
-                <p className="saved-format">
-                  {{ movie: "Movie", special: "Special", music: "Music" }[
-                    anime.format
-                  ] ||
-                    anime.format?.toUpperCase() ||
-                    "Format unknown"}
-                  {anime.episodes > 0 &&
-                    ` · ${anime.episodes} episode${anime.episodes === 1 ? "" : "s"}`}
-                </p>
-                {!!anime.genres?.length && (
-                  <p className="saved-genres">
-                    {anime.genres.slice(0, 3).map(genreLabel).join(" · ")}
-                  </p>
-                )}
-                <p>
-                  {runtimeLabel(anime)}
-                  {anime.status === "not_yet_aired" && " · Not yet aired"}
-                  {anime.status === "currently_airing" && " · Airing"}
-                </p>
-                {sort === "match" && reasons?.[anime.id] && (
-                  <p className="saved-match-reason">{reasons[anime.id]}</p>
-                )}
+          <Fragment key={anime.id}>
+            {start + index === moreFrom && (
+              <p
+                className="watchlist-more-heading"
+                ref={moreHeading}
+                tabIndex={-1}
+              >
+                More titles · {moreFrom + 1}–{end}
+              </p>
+            )}
+            <article className="saved-card">
+              <WatchlistCover
+                key={anime.image}
+                anime={anime}
+                priority={index < 8}
+              />
+              <div className="saved-content">
+                <div className="saved-meta">
+                  <h3
+                    className="saved-title"
+                    title={[primaryTitle(anime), englishTitle(anime)]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  >
+                    <AnimeTitle anime={anime} />
+                  </h3>
+                  <div className="saved-facts">
+                    <p className="saved-format">
+                      {{ movie: "Movie", special: "Special", music: "Music" }[
+                        anime.format
+                      ] ||
+                        anime.format?.toUpperCase() ||
+                        "Format unknown"}
+                      {anime.episodes > 0 &&
+                        ` · ${anime.episodes} episode${anime.episodes === 1 ? "" : "s"}`}
+                    </p>
+                    <p>
+                      {runtimeLabel(anime)}
+                      {anime.status === "not_yet_aired" && " · Not yet aired"}
+                      {anime.status === "currently_airing" && " · Airing"}
+                    </p>
+                    {!!anime.genres?.length && (
+                      <p className="saved-genres">
+                        {anime.genres.slice(0, 3).map(genreLabel).join(" · ")}
+                      </p>
+                    )}
+                  </div>
+                  {sort === "match" && reasons?.[anime.id] && (
+                    <p className="saved-match-reason">{reasons[anime.id]}</p>
+                  )}
+                </div>
+              </div>
+              <div className="saved-footer">
                 <span
                   className="saved-source"
                   title={
@@ -706,10 +723,12 @@ function WatchlistView({ state, store, onDiscover, memory }) {
                         : "Found on Anime Shuffle"
                   }
                 >
-                  {site && mal ? "Shuffle + MAL" : mal ? "MAL" : "Anime Shuffle"}
+                  {site && mal
+                    ? "Shuffle + MAL"
+                    : mal
+                      ? "MAL"
+                      : "Anime Shuffle"}
                 </span>
-              </div>
-              <div className="saved-footer">
                 <button
                   className="outline details-toggle"
                   onClick={() => setDetailsAnime(anime)}
@@ -757,8 +776,8 @@ function WatchlistView({ state, store, onDiscover, memory }) {
                   </button>
                 </WatchlistActions>
               </div>
-            </div>
-          </article>
+            </article>
+          </Fragment>
         ))}
       </WatchlistGrid>
       <div className="watchlist-pagination watchlist-pagination-bottom">
@@ -766,14 +785,8 @@ function WatchlistView({ state, store, onDiscover, memory }) {
           <button
             className="outline"
             onClick={() => {
-              const card = lastVisibleCard.current;
-              if (card)
-                loadMoreAnchor.current = {
-                  card,
-                  top: card.getBoundingClientRect().top,
-                };
-              if (visibleCount < 120) setVisibleCount((count) => count + 60);
-              else setPageStart(start + 60);
+              setMoreFrom(end);
+              setVisibleCount((count) => count + 60);
             }}
           >
             Show more ({end} of {items.length})
@@ -786,6 +799,7 @@ function WatchlistView({ state, store, onDiscover, memory }) {
               if (start > 0) {
                 setPageStart(0);
                 setVisibleCount(60);
+                setMoreFrom(null);
               }
               setJumpRequested("top");
             }}
