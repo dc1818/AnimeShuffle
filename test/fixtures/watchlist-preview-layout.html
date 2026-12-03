@@ -64,10 +64,11 @@
           const buttonOffset = (el) => {
             const card = rect(el);
             const button = rect(el.querySelector(".details-toggle"));
+            const menu = rect(el.querySelector(".saved-menu summary"));
             return {
               top: button.top - card.top,
-              center:
-                button.left + button.width / 2 - card.left - card.width / 2,
+              left: button.left - card.left,
+              gap: menu.left - button.right,
             };
           };
           const cards = [...doc.querySelectorAll(".saved-card")].map((el) => ({
@@ -78,8 +79,8 @@
           for (const { details } of cards) {
             if (Math.abs(details.top - cards[0].details.top) > 1)
               throw Error("More details buttons are on different baselines");
-            if ((!list || width <= 700) && Math.abs(details.center) > 1)
-              throw Error("More details is not centered on the card");
+            if (Math.abs(details.gap - 6) > 1)
+              throw Error("More details is too far from the three-dot menu");
           }
           const uniform = () =>
             cards.every(
@@ -101,6 +102,21 @@
             }));
           doc.querySelector(".watch-preview").click();
           await until(() => doc.querySelector(".inline-trailer iframe"));
+          const modal = doc.querySelector(".watchlist-preview-dialog[open]");
+          const bounds = rect(modal);
+          const viewport = doc.documentElement;
+          if (
+            Math.abs(
+              (bounds.left + bounds.right) / 2 - viewport.clientWidth / 2,
+            ) > 8 ||
+            Math.abs(
+              (bounds.top + bounds.bottom) / 2 - viewport.clientHeight / 2,
+            ) > 1 ||
+            !doc.defaultView
+              .getComputedStyle(modal, "::backdrop")
+              .backdropFilter.includes("blur")
+          )
+            throw Error("The preview is not centered with a blurred backdrop");
           for (const state of [
             "Playing",
             "Paused",
@@ -144,7 +160,7 @@
               },
             );
             row.pass =
-              row.videoHeight >= 200 &&
+              Math.abs(video.width / video.height - 16 / 9) < 0.02 &&
               row.videoGap >= -1 &&
               row.spoilerGap >= -1 &&
               !row.clipped &&
@@ -181,7 +197,7 @@
             const details = buttonOffset(selected.el);
             if (
               Math.abs(details.top - selected.details.top) > 1 ||
-              Math.abs(details.center - selected.details.center) > 1
+              Math.abs(details.left - selected.details.left) > 1
             )
               throw Error("Opening a trailer moved the More details button");
             if (

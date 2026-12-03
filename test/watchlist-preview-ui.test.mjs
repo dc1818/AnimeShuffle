@@ -35,6 +35,12 @@ test("Watchlist owns one expanded preview, pauses previous players, and ignores 
   globalThis.document = dom.window.document;
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   window.HTMLElement.prototype.scrollIntoView = function () {};
+  window.HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  window.HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
   let resolveMetadata;
   globalThis.fetch = () =>
     new Promise((resolve) => {
@@ -94,6 +100,13 @@ test("Watchlist owns one expanded preview, pauses previous players, and ignores 
   const card = (id) => trigger(id).closest(".saved-card");
   const open = (id) => act(async () => trigger(id).click());
   const check = (id) => {
+    const dialog = card(id).querySelector(".watchlist-preview-dialog");
+    assert.equal(dialog.open, true);
+    assert.equal(dialog.getAttribute("aria-label"), `Saved ${id} preview`);
+    assert.equal(
+      document.querySelectorAll(".watchlist-preview-dialog[open]").length,
+      1,
+    );
     assert.equal(
       document.querySelectorAll(".trailer-panel:not([hidden])").length,
       1,
@@ -161,6 +174,17 @@ test("Watchlist owns one expanded preview, pauses previous players, and ignores 
       0,
     );
     assert.equal(document.activeElement, trigger(1));
+    await open(1);
+    check(1);
+    const dialog = card(1).querySelector(".watchlist-preview-dialog");
+    await act(async () => {
+      dialog.dispatchEvent(new window.Event("cancel", { cancelable: true }));
+    });
+    assert.equal(dialog.open, false);
+    assert.equal(document.activeElement, trigger(1));
+    await open(1);
+    await act(async () => dialog.click());
+    assert.equal(dialog.open, false);
     await open(2);
     check(2);
     state = { ...state, list: list.filter((a) => a.id !== 2) };

@@ -58,6 +58,11 @@ export function WatchlistCardBody({ anime, priority = false, children }) {
   return document.documentElement.dataset.hosting === "pages" ? (
     renderCover()
   ) : (
-    <TrailerPreview anime={anime} eager={false} renderCover={renderCover} />
+    <TrailerPreview
+      anime={anime}
+      eager={false}
+      renderCover={renderCover}
+      modal
+    />
   );
 }

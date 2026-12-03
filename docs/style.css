@@ -5907,7 +5907,7 @@ summary:focus-visible {
   grid-column: 1 / -1;
   grid-row: 2;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--watchlist-details-width, 122px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) var(--watchlist-details-width, 122px) 44px;
   align-items: center;
   margin-top: 0;
   padding-top: 4px;
@@ -8828,20 +8828,59 @@ dialog.details-card.details-modal,
 .poster-stage .artwork-preview[hidden], .saved-image .artwork-preview[hidden] { display: none; }
 .saved-image { position: relative; }
 .saved-image .artwork-play { width: 38px; height: 38px; font-size: 17px; }
-/* A preview expands only its own card; adjacent grid items keep their height. */
 html:has(.watchlist-page) { scrollbar-gutter: stable; }
 .watchlist-page .watchlist-grid { align-items: start; }
-/* Let playback feedback and the spoiler notice take their own space below the
-   200px player, including wrapped feedback text. */
-.watchlist-page .saved-card > .trailer-panel {
+html:has(.watchlist-preview-dialog[open]) {
+  overflow: hidden;
+}
+.watchlist-preview-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(880px, calc(100% - 24px), max(280px, calc((100dvh - 156px) * 16 / 9)));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #526c7c;
+  border-radius: 12px;
+  background: #05090e;
+  color: #e6f5ff;
+  box-shadow: 0 16px 64px #0009;
+}
+.watchlist-preview-dialog::backdrop {
+  background: #040912b8;
+  backdrop-filter: blur(7px);
+}
+.watchlist-preview-dialog .trailer-panel {
   position: relative;
   inset: auto;
-  margin-top: 8px;
-  border-radius: 6px;
   grid-template-rows: 56px auto auto;
 }
-.watchlist-page .inline-trailer-frame { flex: none; height: 200px; }
-.watchlist-page .trailer-footer { min-height: 24px; padding: 4px 8px; text-align: center; }
+.watchlist-preview-dialog .trailer-toolbar > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.watchlist-preview-dialog .trailer-toolbar button {
+  flex: none;
+}
+.watchlist-preview-dialog :is(.inline-trailer-frame, .trailer-status) {
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+}
+.watchlist-preview-dialog .trailer-panel iframe {
+  min-height: 0;
+}
+.watchlist-preview-dialog .trailer-footer {
+  min-height: 24px;
+  padding: 4px 8px;
+  text-align: center;
+}
 .recommendations-page .discover-links .details-toggle > span:last-child { display: inline-flex; }
 .feedback-saved-indicator {
   margin-left: auto;

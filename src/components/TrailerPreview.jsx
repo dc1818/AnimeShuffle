@@ -7,6 +7,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -29,7 +30,12 @@ export function TrailerPreviewGroup({ children }) {
 }
 
 /** Keyed by anime ID: changing cards disposes its player. Closing only pauses it. */
-export function TrailerPreview({ anime, eager = true, renderCover }) {
+export function TrailerPreview({
+  anime,
+  eager = true,
+  renderCover,
+  modal = false,
+}) {
   const blocked = useBlockedTrailers();
   const group = useContext(PreviewGroup);
   const owner = useRef(Symbol("preview"));
@@ -55,6 +61,7 @@ export function TrailerPreview({ anime, eager = true, renderCover }) {
   const mounted = useRef(false),
     trigger = useRef(null),
     closeButton = useRef(null),
+    dialog = useRef(null),
     wasOpened = useRef(false);
   const load = useCallback(
     (options) =>
@@ -82,11 +89,17 @@ export function TrailerPreview({ anime, eager = true, renderCover }) {
       stop();
     };
   }, [anime.id, eager]);
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    if (open && !element.open) element.showModal();
+    else if (!open && element.open) element.close();
+  }, [open, started]);
   useEffect(() => {
-    if (open) closeButton.current?.focus({ preventScroll: !renderCover });
+    if (open) closeButton.current?.focus({ preventScroll: true });
     else if (wasOpened.current && (!group || group.active === null)) {
       wasOpened.current = false;
-      trigger.current?.focus({ preventScroll: !renderCover });
+      trigger.current?.focus({ preventScroll: true });
     }
   }, [open]);
   async function play() {
@@ -129,7 +142,8 @@ export function TrailerPreview({ anime, eager = true, renderCover }) {
       disabled={!!result && !result.fallback && !video}
       aria-busy={(eager || started) && (!result || !!result.fallback)}
       aria-expanded={open}
-      hidden={open}
+      aria-haspopup={modal ? "dialog" : undefined}
+      hidden={open && !modal}
     >
       {!result || result.fallback || video ? (
         <span className="artwork-play" aria-hidden="true">
@@ -140,40 +154,68 @@ export function TrailerPreview({ anime, eager = true, renderCover }) {
       )}
     </button>
   );
+  const player = started && (
+    <div
+      className="trailer-panel"
+      hidden={!open}
+      onKeyDown={
+        modal
+          ? undefined
+          : (event) => {
+              if (event.key === "Escape") setOpen(false);
+            }
+      }
+    >
+      <div className="trailer-toolbar">
+        <span>{modal ? anime.title : "Preview"}</span>
+        <button ref={closeButton} onClick={() => setOpen(false)}>
+          {modal ? (
+            "Close preview"
+          ) : (
+            <>
+              <span aria-hidden="true">←</span> Back to cover
+            </>
+          )}
+        </button>
+      </div>
+      {video ? (
+        <InlineTrailer
+          videoId={video}
+          title={`${anime.title} promotional trailer`}
+          active={open}
+          onUnavailable={unavailable}
+        />
+      ) : (
+        <div className="trailer-status" role="status">
+          <span className="media-spinner" aria-hidden="true" />
+          Preparing preview…
+        </div>
+      )}
+      <div className="trailer-footer">
+        Promotional trailers may contain spoilers.
+      </div>
+    </div>
+  );
   return (
     <>
       {renderCover ? renderCover(previewButton) : previewButton}
-      {started && (
-        <div
-          className="trailer-panel"
-          hidden={!open}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") setOpen(false);
+      {modal && started ? (
+        <dialog
+          ref={dialog}
+          className="watchlist-preview-dialog"
+          aria-label={`${anime.title} preview`}
+          onCancel={(event) => {
+            event.preventDefault();
+            setOpen(false);
+          }}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setOpen(false);
           }}
         >
-          <div className="trailer-toolbar">
-            <span>Preview</span>
-            <button ref={closeButton} onClick={() => setOpen(false)}>
-              <span aria-hidden="true">←</span> Back to cover
-            </button>
-          </div>
-          {video ? (
-            <InlineTrailer
-              videoId={video}
-              title={`${anime.title} promotional trailer`}
-              active={open}
-              onUnavailable={unavailable}
-            />
-          ) : (
-            <div className="trailer-status" role="status">
-              <span className="media-spinner" aria-hidden="true" />
-              Preparing preview…
-            </div>
-          )}
-          <div className="trailer-footer">
-            Promotional trailers may contain spoilers.
-          </div>
-        </div>
+          {player}
+        </dialog>
+      ) : (
+        player
       )}
     </>
   );
