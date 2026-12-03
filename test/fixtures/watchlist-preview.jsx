@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { WatchlistGrid } from "../../src/components/WatchlistGrid.jsx";
 import { AnimeTitle } from "../../src/components/AnimeTitle.jsx";
 import { createRoot } from "react-dom/client";
-import { WatchlistCover } from "../../src/components/WatchlistCover.jsx";
+import { WatchlistCardBody } from "../../src/components/WatchlistCardBody.jsx";
 import { TrailerPreviewGroup } from "../../src/components/TrailerPreview.jsx";
 const instances = [];
 window.YT = {
@@ -88,47 +88,48 @@ function Fixture() {
             };
             return (
               <article className="saved-card" key={id}>
-                <WatchlistCover priority={id < 8} anime={anime} />
-                <div className="saved-content">
-                  <div className="saved-meta">
-                    <h3 className="saved-title">
-                      <AnimeTitle anime={anime} />
-                    </h3>
-                    <p className="saved-format">
-                      {id % 2 ? "TV · 12 episodes" : "SPECIAL · 120 episodes"}
-                    </p>
-                    <p className="saved-genres">
-                      {id % 2
-                        ? "Action · Adventure · Science Fiction"
-                        : "Comedy"}
-                    </p>
-                    <p>
-                      {id % 2
-                        ? "24 minutes per episode · Airing"
-                        : "2 hours 10 minutes"}
-                    </p>
-                    {id % 3 === 0 && (
-                      <p className="saved-match-reason">
-                        Matches your interest in adventure, science fiction and
-                        stories about friendship.
+                <WatchlistCardBody priority={id < 8} anime={anime}>
+                  <div className="saved-content">
+                    <div className="saved-meta">
+                      <h3 className="saved-title">
+                        <AnimeTitle anime={anime} />
+                      </h3>
+                      <p className="saved-format">
+                        {id % 2 ? "TV · 12 episodes" : "SPECIAL · 120 episodes"}
                       </p>
-                    )}
-                  </div>
-                </div>
-                <div className="saved-footer">
-                  <span className="saved-source">
-                    {id % 2 ? "Shuffle + MAL" : "Anime Shuffle"}
-                  </span>
-                  <button className="outline details-toggle">
-                    More details
-                  </button>
-                  <details className="saved-menu">
-                    <summary aria-label="Card actions">⋯</summary>
-                    <div className="saved-menu-panel">
-                      <button>Remove</button>
+                      <p className="saved-genres">
+                        {id % 2
+                          ? "Action · Adventure · Science Fiction"
+                          : "Comedy"}
+                      </p>
+                      <p>
+                        {id % 2
+                          ? "24 minutes per episode · Airing"
+                          : "2 hours 10 minutes"}
+                      </p>
+                      {id % 3 === 0 && (
+                        <p className="saved-match-reason">
+                          Matches your interest in adventure, science fiction
+                          and stories about friendship.
+                        </p>
+                      )}
                     </div>
-                  </details>
-                </div>
+                  </div>
+                  <div className="saved-footer">
+                    <span className="saved-source">
+                      {id % 2 ? "Shuffle + MAL" : "Anime Shuffle"}
+                    </span>
+                    <button className="outline details-toggle">
+                      More details
+                    </button>
+                    <details className="saved-menu">
+                      <summary aria-label="Card actions">⋯</summary>
+                      <div className="saved-menu-panel">
+                        <button>Remove</button>
+                      </div>
+                    </details>
+                  </div>
+                </WatchlistCardBody>
               </article>
             );
           })}

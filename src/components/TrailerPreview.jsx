@@ -29,7 +29,7 @@ export function TrailerPreviewGroup({ children }) {
 }
 
 /** Keyed by anime ID: changing cards disposes its player. Closing only pauses it. */
-export function TrailerPreview({ anime, eager = true }) {
+export function TrailerPreview({ anime, eager = true, renderCover }) {
   const blocked = useBlockedTrailers();
   const group = useContext(PreviewGroup);
   const owner = useRef(Symbol("preview"));
@@ -83,10 +83,10 @@ export function TrailerPreview({ anime, eager = true }) {
     };
   }, [anime.id, eager]);
   useEffect(() => {
-    if (open) closeButton.current?.focus({ preventScroll: true });
+    if (open) closeButton.current?.focus({ preventScroll: !renderCover });
     else if (wasOpened.current && (!group || group.active === null)) {
       wasOpened.current = false;
-      trigger.current?.focus({ preventScroll: true });
+      trigger.current?.focus({ preventScroll: !renderCover });
     }
   }, [open]);
   async function play() {
@@ -118,28 +118,31 @@ export function TrailerPreview({ anime, eager = true }) {
         setOpen(false);
     });
   }
+  const previewButton = (
+    <button
+      ref={trigger}
+      className="watch-preview artwork-preview"
+      aria-label={`Preview ${anime.title}`}
+      onClick={play}
+      onPointerEnter={warm}
+      onFocus={warm}
+      disabled={!!result && !result.fallback && !video}
+      aria-busy={(eager || started) && (!result || !!result.fallback)}
+      aria-expanded={open}
+      hidden={open}
+    >
+      {!result || result.fallback || video ? (
+        <span className="artwork-play" aria-hidden="true">
+          ▶
+        </span>
+      ) : (
+        <span className="artwork-unavailable">No preview</span>
+      )}
+    </button>
+  );
   return (
     <>
-      <button
-        ref={trigger}
-        className="watch-preview artwork-preview"
-        aria-label={`Preview ${anime.title}`}
-        onClick={play}
-        onPointerEnter={warm}
-        onFocus={warm}
-        disabled={!!result && !result.fallback && !video}
-        aria-busy={(eager || started) && (!result || !!result.fallback)}
-        aria-expanded={open}
-        hidden={open}
-      >
-        {!result || result.fallback || video ? (
-          <span className="artwork-play" aria-hidden="true">
-            ▶
-          </span>
-        ) : (
-          <span className="artwork-unavailable">No preview</span>
-        )}
-      </button>
+      {renderCover ? renderCover(previewButton) : previewButton}
       {started && (
         <div
           className="trailer-panel"

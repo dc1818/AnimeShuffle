@@ -5814,15 +5814,19 @@ summary:focus-visible {
   margin: 16px 0;
 }
 .watchlist-page .saved-card {
-  display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
-  grid-template-rows: 1fr auto;
-  gap: 8px 14px;
+  display: block;
   padding: 12px;
   border-radius: 12px;
   overflow: visible;
-  align-items: start;
   position: relative;
+}
+.watchlist-page .saved-card-body {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  block-size: var(--watchlist-body-height, auto);
+  gap: 8px 14px;
+  align-items: start;
 }
 .watchlist-page .saved-card:has(.saved-menu[open]) {
   z-index: 3;
@@ -5903,12 +5907,15 @@ summary:focus-visible {
   grid-column: 1 / -1;
   grid-row: 2;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 122px 44px;
+  grid-template-columns: minmax(0, 1fr) var(--watchlist-details-width, 122px) minmax(0, 1fr);
   align-items: center;
   margin-top: 0;
   padding-top: 4px;
   border-top: 1px solid #344e5e80;
   gap: 6px;
+}
+.watchlist-page .saved-footer .saved-menu {
+  justify-self: end;
 }
 .watchlist-page .saved-footer .saved-source {
   justify-self: start;
@@ -5999,9 +6006,9 @@ summary:focus-visible {
   grid-template-columns: 1fr;
 }
 @media (min-width: 701px) {
-  .watchlist-page .watchlist-list .saved-card {
-    grid-template-columns: 80px minmax(0, 1fr) 260px;
-    grid-template-rows: 1fr;
+  .watchlist-page .watchlist-list .saved-card-body {
+    grid-template-columns: 80px minmax(0, 1fr) 286px;
+    grid-template-rows: minmax(0, 1fr);
     align-items: center;
   }
   .watchlist-page .watchlist-list .saved-image {
@@ -6054,9 +6061,11 @@ summary:focus-visible {
   }
   .watchlist-page .saved-card,
   .watchlist-page .watchlist-list .saved-card {
+    padding: 10px;
+  }
+  .watchlist-page .saved-card-body {
     grid-template-columns: 88px minmax(0, 1fr);
     gap: 12px;
-    padding: 10px;
   }
   .watchlist-page .saved-image,
   .watchlist-page .watchlist-list .saved-image {
@@ -6073,10 +6082,13 @@ summary:focus-visible {
   }
 }
 @media (max-width: 380px) {
-  .watchlist-page .saved-card,
-  .watchlist-page .watchlist-list .saved-card {
+  .watchlist-page .saved-card-body {
+    --watchlist-details-width: 108px;
     grid-template-columns: 70px minmax(0, 1fr);
     gap: 10px;
+  }
+  .watchlist-page .saved-footer .details-toggle {
+    padding-inline: 4px;
   }
   .watchlist-page .saved-image,
   .watchlist-page .watchlist-list .saved-image {
@@ -8819,33 +8831,13 @@ dialog.details-card.details-modal,
 /* A preview expands only its own card; adjacent grid items keep their height. */
 html:has(.watchlist-page) { scrollbar-gutter: stable; }
 .watchlist-page .watchlist-grid { align-items: start; }
-.watchlist-page .saved-card { min-height: var(--watchlist-card-height, 0px); }
-.watchlist-page .saved-card:has(.trailer-panel:not([hidden])) .saved-image {
-  grid-column: 1 / -1;
-  width: 100%;
-  height: auto;
-  aspect-ratio: auto;
-}
-.watchlist-page .saved-card:has(.trailer-panel:not([hidden])) {
-  grid-template-rows: auto auto auto;
-}
-.watchlist-page .saved-card:has(.trailer-panel:not([hidden])) .saved-content {
-  grid-column: 1 / -1;
-  grid-row: 2;
-}
-.watchlist-page .saved-card:has(.trailer-panel:not([hidden])) .saved-footer {
-  grid-column: 1 / -1;
-  grid-row: 3;
-  border-top: 1px solid #344e5e80;
-  padding-top: 4px;
-}
 /* Let playback feedback and the spoiler notice take their own space below the
    200px player, including wrapped feedback text. */
-.watchlist-page .saved-image:has(.trailer-panel:not([hidden])) > img,
-.watchlist-page .saved-image:has(.trailer-panel:not([hidden])) > svg { display: none; }
-.watchlist-page .saved-image .trailer-panel {
+.watchlist-page .saved-card > .trailer-panel {
   position: relative;
   inset: auto;
+  margin-top: 8px;
+  border-radius: 6px;
   grid-template-rows: 56px auto auto;
 }
 .watchlist-page .inline-trailer-frame { flex: none; height: 200px; }

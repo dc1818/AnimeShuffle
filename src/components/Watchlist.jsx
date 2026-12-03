@@ -25,7 +25,7 @@ import {
 } from "../lib/preferences.js";
 import { Icon } from "./Icon.jsx";
 import { AnimeDetails } from "./AnimeCard.jsx";
-import { WatchlistCover } from "./WatchlistCover.jsx";
+import { WatchlistCardBody } from "./WatchlistCardBody.jsx";
 import { WatchlistGrid } from "./WatchlistGrid.jsx";
 import { TrailerPreviewGroup } from "./TrailerPreview.jsx";
 
@@ -671,111 +671,112 @@ function WatchlistView({ state, store, onDiscover, memory }) {
               </p>
             )}
             <article className="saved-card">
-              <WatchlistCover
+              <WatchlistCardBody
                 key={anime.image}
                 anime={anime}
                 priority={index < 8}
-              />
-              <div className="saved-content">
-                <div className="saved-meta">
-                  <h3
-                    className="saved-title"
-                    title={[primaryTitle(anime), englishTitle(anime)]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  >
-                    <AnimeTitle anime={anime} />
-                  </h3>
-                  <div className="saved-facts">
-                    <p className="saved-format">
-                      {{ movie: "Movie", special: "Special", music: "Music" }[
-                        anime.format
-                      ] ||
-                        anime.format?.toUpperCase() ||
-                        "Format unknown"}
-                      {anime.episodes > 0 &&
-                        ` · ${anime.episodes} episode${anime.episodes === 1 ? "" : "s"}`}
-                    </p>
-                    <p>
-                      {runtimeLabel(anime)}
-                      {anime.status === "not_yet_aired" && " · Not yet aired"}
-                      {anime.status === "currently_airing" && " · Airing"}
-                    </p>
-                    {!!anime.genres?.length && (
-                      <p className="saved-genres">
-                        {anime.genres.slice(0, 3).map(genreLabel).join(" · ")}
+              >
+                <div className="saved-content">
+                  <div className="saved-meta">
+                    <h3
+                      className="saved-title"
+                      title={[primaryTitle(anime), englishTitle(anime)]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    >
+                      <AnimeTitle anime={anime} />
+                    </h3>
+                    <div className="saved-facts">
+                      <p className="saved-format">
+                        {{ movie: "Movie", special: "Special", music: "Music" }[
+                          anime.format
+                        ] ||
+                          anime.format?.toUpperCase() ||
+                          "Format unknown"}
+                        {anime.episodes > 0 &&
+                          ` · ${anime.episodes} episode${anime.episodes === 1 ? "" : "s"}`}
                       </p>
+                      <p>
+                        {runtimeLabel(anime)}
+                        {anime.status === "not_yet_aired" && " · Not yet aired"}
+                        {anime.status === "currently_airing" && " · Airing"}
+                      </p>
+                      {!!anime.genres?.length && (
+                        <p className="saved-genres">
+                          {anime.genres.slice(0, 3).map(genreLabel).join(" · ")}
+                        </p>
+                      )}
+                    </div>
+                    {sort === "match" && reasons?.[anime.id] && (
+                      <p className="saved-match-reason">{reasons[anime.id]}</p>
                     )}
                   </div>
-                  {sort === "match" && reasons?.[anime.id] && (
-                    <p className="saved-match-reason">{reasons[anime.id]}</p>
-                  )}
                 </div>
-              </div>
-              <div className="saved-footer">
-                <span
-                  className="saved-source"
-                  title={
-                    site && mal
-                      ? "Found on Anime Shuffle and MAL Plan to Watch"
+                <div className="saved-footer">
+                  <span
+                    className="saved-source"
+                    title={
+                      site && mal
+                        ? "Found on Anime Shuffle and MAL Plan to Watch"
+                        : mal
+                          ? "MAL Plan to Watch"
+                          : "Found on Anime Shuffle"
+                    }
+                  >
+                    {site && mal
+                      ? "Shuffle + MAL"
                       : mal
-                        ? "MAL Plan to Watch"
-                        : "Found on Anime Shuffle"
-                  }
-                >
-                  {site && mal
-                    ? "Shuffle + MAL"
-                    : mal
-                      ? "MAL"
-                      : "Anime Shuffle"}
-                </span>
-                <button
-                  className="outline details-toggle"
-                  onClick={() => setDetailsAnime(anime)}
-                >
-                  More details <Icon name="chevron" />
-                </button>
-                <WatchlistActions anime={anime}>
-                  <a
-                    href={`https://myanimelist.net/anime/${anime.id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    View on MAL <Icon name="external" />
-                  </a>
-                  <small>
-                    {addedAt
-                      ? `Added ${new Date(addedAt).toLocaleDateString()}`
-                      : "Date added unknown"}
-                  </small>
-                  {mal &&
-                    Number.isFinite(
-                      Date.parse(anime.listStatus?.updated_at),
-                    ) && (
-                      <small>
-                        MAL last updated{" "}
-                        {watchlistTimestamp(anime.listStatus.updated_at)}
-                      </small>
-                    )}
-                  {site &&
-                    state.session.connected &&
-                    !state.list.some((a) => a.id === anime.id) && (
-                      <button
-                        disabled={state.busy}
-                        onClick={() => store.saveToMal(anime)}
-                      >
-                        Add to MAL
-                      </button>
-                    )}
+                        ? "MAL"
+                        : "Anime Shuffle"}
+                  </span>
                   <button
-                    className="saved-remove"
-                    disabled={state.busy}
-                    onClick={() => (mal ? setRemoving(anime) : remove(anime))}
+                    className="outline details-toggle"
+                    onClick={() => setDetailsAnime(anime)}
                   >
-                    Remove
+                    More details <Icon name="chevron" />
                   </button>
-                </WatchlistActions>
-              </div>
+                  <WatchlistActions anime={anime}>
+                    <a
+                      href={`https://myanimelist.net/anime/${anime.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      View on MAL <Icon name="external" />
+                    </a>
+                    <small>
+                      {addedAt
+                        ? `Added ${new Date(addedAt).toLocaleDateString()}`
+                        : "Date added unknown"}
+                    </small>
+                    {mal &&
+                      Number.isFinite(
+                        Date.parse(anime.listStatus?.updated_at),
+                      ) && (
+                        <small>
+                          MAL last updated{" "}
+                          {watchlistTimestamp(anime.listStatus.updated_at)}
+                        </small>
+                      )}
+                    {site &&
+                      state.session.connected &&
+                      !state.list.some((a) => a.id === anime.id) && (
+                        <button
+                          disabled={state.busy}
+                          onClick={() => store.saveToMal(anime)}
+                        >
+                          Add to MAL
+                        </button>
+                      )}
+                    <button
+                      className="saved-remove"
+                      disabled={state.busy}
+                      onClick={() => (mal ? setRemoving(anime) : remove(anime))}
+                    >
+                      Remove
+                    </button>
+                  </WatchlistActions>
+                </div>
+              </WatchlistCardBody>
             </article>
           </Fragment>
         ))}

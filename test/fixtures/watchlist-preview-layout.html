@@ -61,10 +61,26 @@
             () => doc.querySelectorAll(".watch-preview").length === 24,
           );
           await delay(120);
+          const buttonOffset = (el) => {
+            const card = rect(el);
+            const button = rect(el.querySelector(".details-toggle"));
+            return {
+              top: button.top - card.top,
+              center:
+                button.left + button.width / 2 - card.left - card.width / 2,
+            };
+          };
           const cards = [...doc.querySelectorAll(".saved-card")].map((el) => ({
             el,
             before: rect(el),
+            details: buttonOffset(el),
           }));
+          for (const { details } of cards) {
+            if (Math.abs(details.top - cards[0].details.top) > 1)
+              throw Error("More details buttons are on different baselines");
+            if ((!list || width <= 700) && Math.abs(details.center) > 1)
+              throw Error("More details is not centered on the card");
+          }
           const uniform = () =>
             cards.every(
               ({ el }) =>
@@ -99,7 +115,7 @@
               video = rect(panel.querySelector("iframe")),
               feedback = rect(panel.querySelector(".inline-trailer-feedback")),
               footer = rect(panel.querySelector(".trailer-footer")),
-              bounds = rect(cover);
+              bounds = rect(panel);
             const row = {
               width,
               height,
@@ -147,7 +163,7 @@
             if (
               doc.querySelectorAll(".trailer-panel:not([hidden])").length !==
                 1 ||
-              !covers[next].el.querySelector(".trailer-panel:not([hidden])")
+              !cards[next].el.querySelector(".trailer-panel:not([hidden])")
             )
               throw Error("Multiple expanded previews");
             for (const [i, { el, before }] of cards.entries())
@@ -161,9 +177,16 @@
                     "Inactive card " + i + " changed size when opening " + next,
                   );
               }
+            const selected = cards[next];
+            const details = buttonOffset(selected.el);
+            if (
+              Math.abs(details.top - selected.details.top) > 1 ||
+              Math.abs(details.center - selected.details.center) > 1
+            )
+              throw Error("Opening a trailer moved the More details button");
             if (
               doc.activeElement !==
-              covers[next].el.querySelector(".trailer-toolbar button")
+              cards[next].el.querySelector(".trailer-toolbar button")
             )
               throw Error("Focus returned to the old card");
             for (const [i, { el, before }] of covers.entries())
