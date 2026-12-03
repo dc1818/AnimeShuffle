@@ -3,16 +3,16 @@ export function MalWatchlistOption({ enabled, onChange, disabled }) {
   return (
     <div className="setting-row">
       <div>
-        <strong>Auto-add watchlist to MyAnimeList</strong>
+        <strong>Sync existing saves and imports to MyAnimeList</strong>
         <p>
-          Add existing site saves, future “Would watch” choices, and imports to
-          MAL Plan to Watch. Existing MAL statuses are kept. Off by default.
+          “Would watch” adds new choices to MAL Plan to Watch while linked.
+          Turn this on to also sync existing site saves and watchlist imports.
         </p>
       </div>
       <input
         type="checkbox"
         role="switch"
-        aria-label="Auto-add watchlist to MyAnimeList"
+        aria-label="Sync existing saves and imports to MyAnimeList"
         checked={!!enabled}
         disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}

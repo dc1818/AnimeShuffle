@@ -22,7 +22,6 @@ import { Recommendations } from "./components/Recommendations.jsx";
 import { Watchlist } from "./components/Watchlist.jsx";
 import { combinedWatchlist } from "./lib/watchlist.js";
 import { Dialogs } from "./components/Dialogs.jsx";
-import { BACKGROUND_REFRESH_MS } from "./lib/refresh-policy.js";
 import { ServiceUnavailable } from "./components/ServiceUnavailable.jsx";
 
 /** Page-level UI state stays in React; domain commands live in the injected store. */
@@ -58,10 +57,35 @@ function ConnectedApp({ store, state }) {
   const [dialog, setDialog] = useState(null);
   const openSettings = useCallback(() => setDialog("settings"), []);
   const [view, setView] = usePageNavigation(openSettings);
-  const [freshnessTick, setFreshnessTick] = useState(0);
+  const watchlistAccount = `${state.session.account?.id || "guest"}:${
+    state.profile?.id || ""
+  }:${state.session.connected}`;
+  const watchlistVisit = useRef(null);
+  const initialWatchlist = useRef(view === "watchlist");
   useEffect(() => {
     if (view === "watchlist") store.visitWatchlist?.();
   }, [view, state.watchlistNewIds, store]);
+  useEffect(() => {
+    if (view !== "watchlist") {
+      watchlistVisit.current = null;
+      initialWatchlist.current = false;
+      return;
+    }
+    if (state.busy || watchlistVisit.current === watchlistAccount) return;
+    watchlistVisit.current = watchlistAccount;
+    const reuseStartupList = initialWatchlist.current && state.malListLoaded;
+    initialWatchlist.current = false;
+    if (!reuseStartupList) void store.syncAccount?.({ background: true });
+    if (state.session.connected)
+      void store.refreshList?.({ background: true, reuseStartupList });
+  }, [
+    store,
+    view,
+    watchlistAccount,
+    state.session.connected,
+    state.busy,
+    state.malListLoaded,
+  ]);
   const decidedCurrent = !!state.current && !!state.reactions[state.current.id];
   useEffect(() => {
     if (view === "discover" && decidedCurrent && !state.busy)
@@ -184,41 +208,10 @@ function ConnectedApp({ store, state }) {
     return () => document.removeEventListener("keydown", keydown);
   }, [dialog, view, store]);
   useEffect(() => {
-    const sync = () => {
-      if (document.visibilityState !== "hidden" && navigator.onLine !== false) {
-        store.syncAccount?.({ background: true });
-        setFreshnessTick((tick) => tick + 1);
-      }
-    };
-    const timer = window.setInterval(sync, BACKGROUND_REFRESH_MS);
-    document.addEventListener("visibilitychange", sync);
-    window.addEventListener("focus", sync);
-    window.addEventListener("online", sync);
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", sync);
-      window.removeEventListener("focus", sync);
-      window.removeEventListener("online", sync);
-    };
+    const retry = () => void store.retryAccountWrites?.();
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
   }, [store]);
-  useEffect(() => {
-    // A tab change during another operation is retried as soon as it completes.
-    if (
-      state.ready &&
-      !state.busy &&
-      document.visibilityState !== "hidden" &&
-      navigator.onLine !== false
-    )
-      store.refreshMalIfStale?.();
-  }, [
-    store,
-    view,
-    freshnessTick,
-    state.ready,
-    state.busy,
-    state.list,
-    state.reactions,
-  ]);
   useEffect(() => {
     if (!dialog && !state.busy) void store.finishViewingPreferences?.();
   }, [dialog, state.busy, store]);

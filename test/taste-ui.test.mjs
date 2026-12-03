@@ -136,7 +136,7 @@ test("returning accounts edit viewing filters without repeating onboarding or ch
     );
     assert.doesNotMatch(
       document.body.textContent,
-      /Pick three anime|Auto-add watchlist/,
+      /Pick three anime|Sync existing saves and imports/,
     );
     for (const text of [
       "Favorite anime",
@@ -247,7 +247,7 @@ test("returning accounts edit viewing filters without repeating onboarding or ch
     );
     assert.match(document.body.textContent, /Pick three anime/);
     assert.match(document.body.textContent, /Genres and themes/);
-    assert.match(document.body.textContent, /Auto-add watchlist/);
+    assert.match(document.body.textContent, /Sync existing saves and imports/);
     // First-use setup can continue without choosing a preference.
     await act(async () =>
       root.render(

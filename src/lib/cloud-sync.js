@@ -1,5 +1,5 @@
 /** Account-scoped outbox. Send per-anime changes, never replace another device's whole list.
- * Failed writes stay in browser storage and are retried on focus, reconnect, or Retry sync.
+ * Failed writes stay in browser storage and are retried on reconnect or account refresh.
  * Concurrent edits to the same anime use the last successfully submitted action.
  */
 export function createCloudSync({ api, storage, key, onRemote, onStatus }) {

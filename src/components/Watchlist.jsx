@@ -90,6 +90,8 @@ function WatchlistView({ state, store, onDiscover, memory }) {
   const [pageStart, setPageStart] = useState(memory.pageStart || 0);
   const [layout, setLayout] = useState(memory.layout || "grid");
   const top = useRef(null);
+  const lastVisibleCard = useRef(null);
+  const loadMoreAnchor = useRef(null);
   const restored = useRef(false);
   useLayoutEffect(() => {
     Object.assign(memory, {
@@ -121,6 +123,15 @@ function WatchlistView({ state, store, onDiscover, memory }) {
       window.removeEventListener("scroll", rememberScroll);
     };
   }, [memory]);
+  useLayoutEffect(() => {
+    if (!loadMoreAnchor.current) return;
+    const { card, top } = loadMoreAnchor.current;
+    loadMoreAnchor.current = null;
+    if (card.isConnected) {
+      const shift = card.getBoundingClientRect().top - top;
+      if (shift) window.scrollBy({ top: shift, behavior: "instant" });
+    }
+  }, [pageStart, visibleCount]);
   const bottom = useRef(null);
   const [jumpRequested, setJumpRequested] = useState(false);
   useEffect(() => {
@@ -238,7 +249,7 @@ function WatchlistView({ state, store, onDiscover, memory }) {
         {state.session.connected && (
           <button
             className="outline"
-            disabled={state.busy}
+            disabled={state.busy || state.malRefreshing}
             onClick={store.refreshList}
           >
             <Icon name="refresh" />
@@ -648,48 +659,56 @@ function WatchlistView({ state, store, onDiscover, memory }) {
         className={`watchlist-grid ${layout === "list" ? "watchlist-list" : ""}`}
       >
         {items.slice(start, end).map(({ anime, addedAt, site, mal }, index) => (
-          <article className="saved-card" key={anime.id}>
+          <article
+            className="saved-card"
+            key={anime.id}
+            ref={index === end - start - 1 ? lastVisibleCard : null}
+          >
             <WatchlistCover
               key={anime.image}
               anime={anime}
               priority={index < 8}
             />
             <div className="saved-content">
-              <h3>
-                <AnimeTitle anime={anime} />
-              </h3>
-              <p className="saved-format">
-                {{ movie: "Movie", special: "Special", music: "Music" }[
-                  anime.format
-                ] ||
-                  anime.format?.toUpperCase() ||
-                  "Format unknown"}
-                {anime.episodes > 0 &&
-                  ` · ${anime.episodes} episode${anime.episodes === 1 ? "" : "s"}`}
-              </p>
-              <p className="saved-genres">
-                {anime.genres?.slice(0, 3).map(genreLabel).join(" · ")}
-              </p>
-              <p>
-                {runtimeLabel(anime)}
-                {anime.status === "not_yet_aired" && " · Not yet aired"}
-                {anime.status === "currently_airing" && " · Airing"}
-              </p>
-              {sort === "match" && reasons?.[anime.id] && (
-                <p className="saved-match-reason">{reasons[anime.id]}</p>
-              )}
-              <span
-                className="saved-source"
-                title={
-                  site && mal
-                    ? "Found on Anime Shuffle and MAL Plan to Watch"
-                    : mal
-                      ? "MAL Plan to Watch"
-                      : "Found on Anime Shuffle"
-                }
-              >
-                {site && mal ? "Shuffle + MAL" : mal ? "MAL" : "Anime Shuffle"}
-              </span>
+              <div className="saved-meta">
+                <h3>
+                  <AnimeTitle anime={anime} />
+                </h3>
+                <p className="saved-format">
+                  {{ movie: "Movie", special: "Special", music: "Music" }[
+                    anime.format
+                  ] ||
+                    anime.format?.toUpperCase() ||
+                    "Format unknown"}
+                  {anime.episodes > 0 &&
+                    ` · ${anime.episodes} episode${anime.episodes === 1 ? "" : "s"}`}
+                </p>
+                {!!anime.genres?.length && (
+                  <p className="saved-genres">
+                    {anime.genres.slice(0, 3).map(genreLabel).join(" · ")}
+                  </p>
+                )}
+                <p>
+                  {runtimeLabel(anime)}
+                  {anime.status === "not_yet_aired" && " · Not yet aired"}
+                  {anime.status === "currently_airing" && " · Airing"}
+                </p>
+                {sort === "match" && reasons?.[anime.id] && (
+                  <p className="saved-match-reason">{reasons[anime.id]}</p>
+                )}
+                <span
+                  className="saved-source"
+                  title={
+                    site && mal
+                      ? "Found on Anime Shuffle and MAL Plan to Watch"
+                      : mal
+                        ? "MAL Plan to Watch"
+                        : "Found on Anime Shuffle"
+                  }
+                >
+                  {site && mal ? "Shuffle + MAL" : mal ? "MAL" : "Anime Shuffle"}
+                </span>
+              </div>
               <div className="saved-footer">
                 <button
                   className="outline details-toggle"
@@ -747,11 +766,14 @@ function WatchlistView({ state, store, onDiscover, memory }) {
           <button
             className="outline"
             onClick={() => {
+              const card = lastVisibleCard.current;
+              if (card)
+                loadMoreAnchor.current = {
+                  card,
+                  top: card.getBoundingClientRect().top,
+                };
               if (visibleCount < 120) setVisibleCount((count) => count + 60);
-              else {
-                setPageStart(start + 60);
-                setJumpRequested("top");
-              }
+              else setPageStart(start + 60);
             }}
           >
             Show more ({end} of {items.length})

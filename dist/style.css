@@ -5827,14 +5827,26 @@ summary:focus-visible {
 }
 .watchlist-page .saved-content {
   padding: 0;
-  gap: 6px;
+  gap: 10px;
   min-width: 0;
   align-self: stretch;
+}
+.watchlist-page .saved-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.watchlist-page .saved-meta :is(h3, p) {
+  margin: 0;
 }
 .watchlist-page .saved-content h3 {
   font-size: 16px;
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+.watchlist-page .saved-content .english-title {
+  margin-top: 3px;
 }
 .watchlist-page .saved-content p {
   font-size: 13px;
@@ -5857,7 +5869,7 @@ summary:focus-visible {
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  padding-top: 4px;
+  padding-top: 0;
   gap: 6px;
 }
 .watchlist-page .saved-footer .details-toggle {
@@ -5951,12 +5963,8 @@ summary:focus-visible {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
 }
-.watchlist-page .watchlist-list .saved-content > :not(.saved-footer) {
-  grid-column: 1;
-}
 .watchlist-page .watchlist-list .saved-footer {
-  grid-column: 2;
-  grid-row: 1 / span 6;
+  margin-top: 0;
   min-width: 185px;
 }
 @media (max-width: 1100px) {
@@ -6013,6 +6021,7 @@ summary:focus-visible {
   }
   .watchlist-page .saved-footer,
   .watchlist-page .watchlist-list .saved-footer {
+    margin-top: auto;
     min-width: 0;
   }
   .watchlist-page .saved-genres {
@@ -8773,9 +8782,6 @@ dialog.details-card.details-modal,
 html:has(.watchlist-page) { scrollbar-gutter: stable; }
 .watchlist-page .watchlist-grid { align-items: start; }
 .watchlist-page .saved-card { min-height: var(--watchlist-card-height, 0px); }
-/* Keep this intrinsic: stretching it would make measured heights grow whenever
-   another card opens a player. Content remains complete, including long titles. */
-.watchlist-page .saved-content { align-self: start; }
 .watchlist-page .saved-card:has(.trailer-panel:not([hidden])) .saved-image {
   grid-column: 1 / -1;
   width: 100%;

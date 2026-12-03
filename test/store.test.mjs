@@ -109,7 +109,7 @@ test("an upstream catalog error does not falsely signal a shared database outage
   await store.initialize();
   assert.equal(store.getSnapshot().backendUnavailable, false);
 });
-test("React store keeps auto-add opt-in and preserves MAL entry when Undo is refused", async () => {
+test("React store adds Would watch to MAL and preserves the entry when Undo is refused", async () => {
   let writes = 0,
     starts = 0;
   const store = createAnimeStore({
@@ -142,14 +142,10 @@ test("React store keeps auto-add opt-in and preserves MAL entry when Undo is ref
   await Promise.all([store.initialize(), store.initialize()]);
   await store.savePreferences({});
   assert.equal(starts, 1, "StrictMode must not duplicate initialization");
+  assert.equal(store.getSnapshot().settings.autoAdd, false);
   await store.react("watch");
-  assert.equal(writes, 0, "Auto-add defaults off");
-  assert.equal(store.getSnapshot().message, "");
+  assert.equal(writes, 1, "Would watch syncs independently of bulk transfer");
   assert.deepEqual(store.getSnapshot().watchlistNewIds, [1]);
-  await store.undo();
-  store.setSettings({ autoAdd: true });
-  await store.react("watch");
-  assert.equal(writes, 1);
   assert.equal(store.getSnapshot().message, "");
   assert.equal(store.getSnapshot().watchlistSaving, false);
   await store.undo();
@@ -540,14 +536,12 @@ test("recommendations retrieve off-chart MAL neighbors while enforcing known-sho
   );
 });
 
-test("MAL freshness imports external plans, throttles reads, and keeps unchanged picks", async () => {
-  let clock = 100000,
-    reads = 0,
+test("Watchlist refresh imports external plans, shares in-flight reads, and keeps unchanged picks", async () => {
+  let reads = 0,
     entries = [],
     fail = false;
   const store = createAnimeStore({
     storage: memory(),
-    now: () => clock,
     request: async (url) => {
       const ok = (data) => new Response(JSON.stringify(data));
       if (url === "/api/session")
@@ -574,8 +568,7 @@ test("MAL freshness imports external plans, throttles reads, and keeps unchanged
   await store.loadRecommendations();
   const picks = store.getSnapshot().recommendationPicks;
   assert.ok(picks.length > 0);
-  clock += BACKGROUND_REFRESH_MS + 1;
-  await Promise.all([store.refreshMalIfStale(), store.refreshMalIfStale()]);
+  await Promise.all([store.refreshList({ background: true }), store.refreshList()]);
   assert.equal(reads, 2);
   assert.equal(
     store.getSnapshot().recommendationPicks,
@@ -587,8 +580,7 @@ test("MAL freshness imports external plans, throttles reads, and keeps unchanged
   entries = [
     { ...displayed, listStatus: { status: "plan_to_watch", score: 0 } },
   ];
-  clock += BACKGROUND_REFRESH_MS + 1;
-  await store.refreshMalIfStale();
+  await store.refreshList({ background: true });
   assert.equal(store.getSnapshot().list[0].id, displayed.id);
   assert.equal(
     store.getSnapshot().current,
@@ -622,11 +614,10 @@ test("MAL freshness imports external plans, throttles reads, and keeps unchanged
       .recommendationPicks.every((a) => a.anime.id !== displayed.id),
   );
   fail = true;
-  clock += BACKGROUND_REFRESH_MS + 1;
-  await store.refreshMalIfStale();
+  await store.refreshList({ background: true });
   const attempts = reads;
-  await store.refreshMalIfStale();
-  assert.equal(reads, attempts, "Failures are throttled");
+  await store.refreshList({ background: true });
+  assert.equal(reads, attempts + 1, "A later visit retries a failed refresh");
   assert.equal(
     store.getSnapshot().list[0].id,
     displayed.id,
@@ -813,10 +804,9 @@ test("account polling and preference changes preserve a loaded batch until expli
   );
 });
 
-test("a slow MAL refresh waits a full interval after finishing before another attempt", async () => {
+test("discovery and recommendation actions reuse the MAL snapshot even after time passes", async () => {
   let clock = 100000,
-    reads = 0,
-    slow = false;
+    reads = 0;
   const store = createAnimeStore({
     storage: memory(),
     now: () => clock,
@@ -827,29 +817,24 @@ test("a slow MAL refresh waits a full interval after finishing before another at
       if (url === "/api/profile") return ok({ id: 7 });
       if (url.startsWith("/api/list")) {
         reads++;
-        if (slow) clock += BACKGROUND_REFRESH_MS + 30000;
         return ok({ data: [], nextOffset: null });
       }
       if (url.startsWith("/api/catalog"))
-        return ok({ data: [anime], nextOffset: null });
-      if (url === "/api/anime/1") return ok(anime);
+        return ok({ data: [anime, { ...anime, id: 2 }], nextOffset: null });
+      if (url.startsWith("/api/anime/"))
+        return ok({ ...anime, id: Number(url.split("/").pop()) });
       throw Error("Unexpected request " + url);
     },
   });
   await store.initialize();
-  slow = true;
+  await store.savePreferences({ favoriteGenres: ["Action"] });
   clock += BACKGROUND_REFRESH_MS + 1;
-  await store.refreshMalIfStale();
-  const completedReads = reads;
-  await store.refreshMalIfStale();
-  assert.equal(
-    reads,
-    completedReads,
-    "Slow completion must not trigger immediate re-polling",
-  );
-  clock += BACKGROUND_REFRESH_MS + 1;
-  await store.refreshMalIfStale();
-  assert.equal(reads, completedReads + 1);
+  await store.skip();
+  seedRecommendationHistory(store);
+  await store.loadRecommendations({ force: true });
+  assert.equal(reads, 1);
+  await store.refreshList({ background: true });
+  assert.equal(reads, 2);
 });
 
 test("populated recommendations never restart from changing MAL metadata or repeated automatic loads", async () => {
@@ -898,7 +883,7 @@ test("populated recommendations never restart from changing MAL metadata or repe
     updates++;
     clock += BACKGROUND_REFRESH_MS + 1;
     const before = network;
-    await store.refreshMalIfStale();
+    await store.refreshList({ background: true });
     assert.equal(
       network - before,
       1,

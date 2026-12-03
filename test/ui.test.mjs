@@ -432,7 +432,7 @@ for (const [staticMode, android] of [
     }
   });
 
-test("returning focus preserves a Discover card even when MAL adds it during background sync", async () => {
+test("Watchlist entry refreshes MAL once per visit while focus and idle time leave the list alone", async () => {
   const folder = await mkdtemp(path.resolve(".react-test-"));
   const outfile = path.join(folder, "App.mjs");
   await build({
@@ -464,6 +464,12 @@ test("returning focus preserves a Discover card even when MAL adds it during bac
   globalThis.fetch = (url, options) => String(url).startsWith('/api/trailer/')
     ? new Promise(resolve => pendingMedia.push(resolve))
     : resolvedFetch(url, options);
+  const intervals = [];
+  const setInterval = window.setInterval.bind(window);
+  window.setInterval = (callback, delay) => {
+    intervals.push(delay);
+    return setInterval(callback, delay);
+  };
   let clock = 100000,
     entries = [],
     reads = 0;
@@ -531,11 +537,18 @@ test("returning focus preserves a Discover card even when MAL adds it during bac
     await act(async () => {
       window.dispatchEvent(new dom.window.Event("focus"));
       document.dispatchEvent(new dom.window.Event("visibilitychange"));
-      await store.refreshMalIfStale();
     });
-    assert.equal(reads, 2);
-    assert.equal(store.getSnapshot().current, displayed);
+    assert.equal(reads, 1, "Focus and visibility never fetch the MAL list");
+    assert.deepEqual(intervals, [], "No account polling timer is registered");
     assert.equal(document.getElementById("anime-title"), card);
+    const visit = async (page) =>
+      act(async () => document.querySelector(`nav a[href="#${page}"]`).click());
+    await visit("watchlist");
+    assert.equal(reads, 2);
+    assert.match(document.querySelector(".saved-card").textContent, /Loaded card/);
+    await visit("discover");
+    assert.equal(store.getSnapshot().current, displayed);
+    assert.ok(document.getElementById("anime-title"));
     assert.equal(store.getSnapshot().discoveryLoading, false);
     assert.ok(
       [...document.querySelectorAll(".reaction")].every((b) => b.disabled),
@@ -545,6 +558,9 @@ test("returning focus preserves a Discover card even when MAL adds it during bac
     );
     assert.equal(skip.disabled, false);
     assert.match(document.body.textContent, /now on your MyAnimeList/);
+    await visit("watchlist");
+    assert.equal(reads, 3, "Reopening refreshes even within the old interval");
+    await visit("discover");
     await act(async () => {
       await store.skip();
     });

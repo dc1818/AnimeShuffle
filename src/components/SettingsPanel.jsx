@@ -143,7 +143,7 @@ export function SettingsPanel({
               </p>
             )}
             {!state.session.connected && (
-              <p>Connect MyAnimeList first to enable auto-add.</p>
+              <p>Connect MyAnimeList to sync your Watchlist.</p>
             )}
             <MalWatchlistOption
               enabled={state.settings.autoAdd}

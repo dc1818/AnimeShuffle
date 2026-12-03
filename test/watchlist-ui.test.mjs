@@ -24,6 +24,8 @@ test("Watchlist stays interactive during ranking; filters and revisits reuse sco
     this.removeAttribute("open");
   };
   let scrolledTo;
+  const scrollAdjustments = [];
+  window.scrollBy = (options) => scrollAdjustments.push(options);
   window.HTMLElement.prototype.scrollIntoView = function () {
     scrolledTo = this;
   };
@@ -243,6 +245,14 @@ test("Watchlist stays interactive during ranking; filters and revisits reuse sco
     );
     await act(async () => more.click());
     assert.equal(document.querySelectorAll(".saved-card").length, 120);
+    const lastCard = [...document.querySelectorAll(".saved-card")].at(-1);
+    let measures = 0;
+    lastCard.getBoundingClientRect = () => ({ top: measures++ ? -800 : 500 });
+    await act(async () => more.click());
+    assert.ok(lastCard.isConnected, "Keeps the current titles when sliding the page");
+    assert.equal(document.querySelectorAll(".saved-card").length, 120);
+    assert.equal(scrolledTo, undefined, "Show more never jumps to the top");
+    assert.deepEqual(scrollAdjustments, [{ top: -1300, behavior: "instant" }]);
     const jump = [...document.querySelectorAll("button")].find((b) =>
       b.textContent.includes("Jump to bottom"),
     );

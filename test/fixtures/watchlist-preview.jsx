@@ -90,29 +90,33 @@ function Fixture() {
               <article className="saved-card" key={id}>
                 <WatchlistCover priority={id < 8} anime={anime} />
                 <div className="saved-content">
-                  <h3>
-                    <AnimeTitle anime={anime} />
-                  </h3>
-                  <p className="saved-format">
-                    {id % 2 ? "TV · 12 episodes" : "SPECIAL · 120 episodes"}
-                  </p>
-                  <p className="saved-genres">
-                    {id % 2 ? "Action · Adventure · Science Fiction" : "Comedy"}
-                  </p>
-                  <p>
-                    {id % 2
-                      ? "24 minutes per episode · Airing"
-                      : "2 hours 10 minutes"}
-                  </p>
-                  {id % 3 === 0 && (
-                    <p className="saved-match-reason">
-                      Matches your interest in adventure, science fiction and
-                      stories about friendship.
+                  <div className="saved-meta">
+                    <h3>
+                      <AnimeTitle anime={anime} />
+                    </h3>
+                    <p className="saved-format">
+                      {id % 2 ? "TV · 12 episodes" : "SPECIAL · 120 episodes"}
                     </p>
-                  )}
-                  <span className="saved-source">
-                    {id % 2 ? "Shuffle + MAL" : "Anime Shuffle"}
-                  </span>
+                    <p className="saved-genres">
+                      {id % 2
+                        ? "Action · Adventure · Science Fiction"
+                        : "Comedy"}
+                    </p>
+                    <p>
+                      {id % 2
+                        ? "24 minutes per episode · Airing"
+                        : "2 hours 10 minutes"}
+                    </p>
+                    {id % 3 === 0 && (
+                      <p className="saved-match-reason">
+                        Matches your interest in adventure, science fiction and
+                        stories about friendship.
+                      </p>
+                    )}
+                    <span className="saved-source">
+                      {id % 2 ? "Shuffle + MAL" : "Anime Shuffle"}
+                    </span>
+                  </div>
                   <div className="saved-footer">
                     <button className="outline details-toggle">
                       More details

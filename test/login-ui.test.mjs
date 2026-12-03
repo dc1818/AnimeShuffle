@@ -90,12 +90,12 @@ test("MAL callback opens preferences for a verified account and shows failures i
           assert.match(modal.textContent, /Start shuffling/);
           assert.ok(
             modal.querySelector(
-              '[aria-label="Auto-add watchlist to MyAnimeList"]',
+              '[aria-label="Sync existing saves and imports to MyAnimeList"]',
             ),
           );
           assert.equal(
             modal.querySelector(
-              '[aria-label="Auto-add watchlist to MyAnimeList"]',
+              '[aria-label="Sync existing saves and imports to MyAnimeList"]',
             ).checked,
             false,
           );

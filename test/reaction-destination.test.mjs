@@ -88,15 +88,26 @@ for (const source of ["discover", "recommendations"]) {
     });
   }
 }
-test("failed MAL auto-add cannot remove a Would watch save from the site or allow a repeat", async () => {
+test("a failed linked Would watch save survives reload and retries during Watchlist refresh", async () => {
   const options = setup(true);
+  const request = options.request;
+  const writes = [];
+  let retrySucceeds = false;
+  options.request = (url, params) => {
+    if (url === "/api/plan") {
+      writes.push(JSON.parse(params.body).id);
+      if (retrySucceeds)
+        return Response.json({ added: true, status: "plan_to_watch" });
+    }
+    return request(url, params);
+  };
   const store = createAnimeStore(options);
   await store.initialize();
   await store.savePreferences({ favoriteGenres: ["Drama"] });
   seedRecommendationHistory(store);
   await store.loadRecommendations();
   const chosen = store.getSnapshot().recommendationPicks[0].anime;
-  store.setSettings({ autoAdd: true });
+  assert.equal(store.getSnapshot().settings.autoAdd, false);
   await store.react("watch", chosen);
   assert.equal(
     combinedWatchlist(
@@ -106,6 +117,7 @@ test("failed MAL auto-add cannot remove a Would watch save from the site or allo
     chosen.id,
   );
   assert.match(store.getSnapshot().malSyncError, /MAL unavailable/);
+  retrySucceeds = true;
   const restored = createAnimeStore(options);
   await restored.initialize();
   assert.equal(
@@ -116,4 +128,16 @@ test("failed MAL auto-add cannot remove a Would watch save from the site or allo
     chosen.id,
   );
   assert.notEqual(restored.getSnapshot().current?.id, chosen.id);
+  assert.deepEqual(writes, [chosen.id], "Startup only reads the list");
+  await restored.refreshList({ background: true, reuseStartupList: true });
+  assert.deepEqual(writes, [chosen.id, chosen.id]);
+  assert.equal(
+    restored.getSnapshot().list[0].listStatus.status,
+    "plan_to_watch",
+  );
+  assert.equal(restored.getSnapshot().malSyncError, "");
+  assert.equal(
+    JSON.parse(options.storage.getItem("anime-shuffle:77")).pendingMalPlans,
+    undefined,
+  );
 });

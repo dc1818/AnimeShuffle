@@ -6,21 +6,33 @@ import { useLayoutEffect, useRef } from "react";
  */
 export function WatchlistGrid({ className, children }) {
   const ref = useRef(null);
+  const observeCards = useRef(null);
   useLayoutEffect(() => {
     const grid = ref.current;
     const view = grid.ownerDocument.defaultView;
     const heights = new Map();
     let applied = 0;
     const measure = () => {
-      const cards = [...grid.children];
+      const cards = new Set(grid.children);
       for (const card of heights.keys()) {
-        if (!cards.includes(card)) heights.delete(card);
+        if (!cards.has(card)) heights.delete(card);
       }
       for (const card of cards) {
         if (card.querySelector(".trailer-panel:not([hidden])")) continue;
         const content = card.querySelector(".saved-content");
+        const meta = content?.querySelector(".saved-meta");
+        const footer = content?.querySelector(".saved-footer");
         const cover = card.querySelector(".saved-image");
-        if (!content || !cover) continue;
+        if (!meta || !footer || !cover) continue;
+        const contentStyle = view.getComputedStyle(content);
+        const metaHeight = meta.getBoundingClientRect().height;
+        const footerHeight = footer.getBoundingClientRect().height;
+        const contentHeight =
+          contentStyle.display === "grid"
+            ? Math.max(metaHeight, footerHeight)
+            : metaHeight +
+              footerHeight +
+              (parseFloat(contentStyle.rowGap) || 0);
         const style = view.getComputedStyle(card);
         const inset = [
           "paddingTop",
@@ -31,10 +43,8 @@ export function WatchlistGrid({ className, children }) {
         heights.set(
           card,
           Math.ceil(
-            Math.max(
-              content.getBoundingClientRect().height,
-              cover.getBoundingClientRect().height,
-            ) + inset,
+            Math.max(contentHeight, cover.getBoundingClientRect().height) +
+              inset,
           ),
         );
       }
@@ -49,7 +59,7 @@ export function WatchlistGrid({ className, children }) {
       resize?.disconnect();
       resize?.observe(grid);
       grid
-        .querySelectorAll(".saved-content, .saved-image")
+        .querySelectorAll(".saved-meta, .saved-footer, .saved-image")
         .forEach((el) => resize?.observe(el));
       measure();
     };
@@ -59,14 +69,18 @@ export function WatchlistGrid({ className, children }) {
       subtree: true,
       characterData: true,
     });
-    observe();
+    observeCards.current = observe;
     view.addEventListener("resize", measure);
     return () => {
       resize?.disconnect();
       changes.disconnect();
+      observeCards.current = null;
       view.removeEventListener("resize", measure);
     };
   }, []);
+  useLayoutEffect(() => {
+    observeCards.current?.();
+  }, [children]);
   return (
     <div ref={ref} className={className}>
       {children}

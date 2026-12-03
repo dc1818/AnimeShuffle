@@ -92,6 +92,8 @@ export function createAnimeStore({
   let startupStarted = null;
   let firstCardDisplayed = false;
   let watchlistSyncPending = null;
+  let malRefreshPending = null;
+  let pendingMalPlans = new Set();
   const detailRequests = new Map();
   let preferenceWrites = Promise.resolve();
   let preferenceVersion = 0;
@@ -134,6 +136,8 @@ export function createAnimeStore({
     syncError: "",
     storageError: "",
     malSyncProgress: null,
+    malRefreshing: false,
+    malListLoaded: false,
     malSyncError: "",
     message: "",
     watchlistSaving: false,
@@ -157,10 +161,8 @@ export function createAnimeStore({
     sourceIndex = 0;
   let lastDiscoverySearch = null;
   let initialization;
-  let lastMalCheck = -Infinity;
   let lastAccountCheck = -Infinity;
-  let malRefresh = null,
-    accountRefresh = null,
+  let accountRefresh = null,
     malWriteVersion = 0;
   const expandedSeeds = new Map();
   const details = new Map(),
@@ -290,6 +292,9 @@ export function createAnimeStore({
       reactions: state.reactions,
       skipUntil: activeSkipCooldowns(skipUntil, now()),
       settings: state.settings,
+      ...(pendingMalPlans.size && state.profile?.id
+        ? { malOwner: state.profile.id, pendingMalPlans: [...pendingMalPlans] }
+        : {}),
       preferences: state.preferences,
       onboardingComplete: state.onboardingComplete,
       savedAt: (lastSavedAt = Math.max(Date.now(), lastSavedAt + 1)),
@@ -358,6 +363,13 @@ export function createAnimeStore({
     }
     lastSavedAt = Number(stored.savedAt) || 0;
     skipUntil = activeSkipCooldowns(stored.skipUntil, now());
+    pendingMalPlans = new Set(
+      state.profile?.id &&
+        stored.malOwner === state.profile.id &&
+        Array.isArray(stored.pendingMalPlans)
+        ? stored.pendingMalPlans.filter(Number.isSafeInteger)
+        : [],
+    );
     if (profileKey === "guest") {
       guestToken = validGuestToken(stored.guestAnalyticsToken)
         ? stored.guestAnalyticsToken
@@ -395,7 +407,6 @@ export function createAnimeStore({
     const finishTiming = diagnostics.start("history_sync");
     const writeVersion = malWriteVersion;
     const session = state.session;
-    lastMalCheck = now();
     try {
       let imported = [],
         offset = 0;
@@ -417,50 +428,13 @@ export function createAnimeStore({
       // lists should not discard an already calculated recommendation queue.
       const canonical = (items) =>
         JSON.stringify([...items].sort((a, b) => a.id - b.id));
-      if (
-        session === state.session &&
-        writeVersion === malWriteVersion &&
-        canonical(imported) !== canonical(state.list)
-      ) {
-        update({
-          list: imported,
-        });
-      }
+      if (session !== state.session || writeVersion !== malWriteVersion) return;
+      const changed = canonical(imported) !== canonical(state.list);
+      if (changed || !state.malListLoaded)
+        update({ malListLoaded: true, ...(changed && { list: imported }) });
     } finally {
       finishTiming();
-      // Freshness is measured from completion, including failed attempts. A
-      // paginated refresh lasting beyond the interval must not restart itself.
-      lastMalCheck = now();
     }
-  }
-
-  async function checkMalFreshness() {
-    if (malRefresh) return malRefresh;
-    if (
-      !state.session.connected ||
-      now() - lastMalCheck < BACKGROUND_REFRESH_MS
-    )
-      return;
-    malRefresh = readList()
-      .catch((error) => {
-        // Throttle failures too, retaining the last complete list for offline use.
-        notify(
-          "Couldn't refresh MyAnimeList. Using your last synced list for now. " +
-            error.message,
-        );
-      })
-      .finally(() => {
-        malRefresh = null;
-      });
-    return malRefresh;
-  }
-  async function refreshMalIfStale() {
-    // Background synchronization updates exclusions for future picks. A displayed
-    // card is a snapshot: only explicit navigation/reactions may advance it.
-    if (!state.ready || state.busy) return;
-    await checkMalFreshness();
-    if (state.settings.autoAdd && state.session.connected)
-      await syncWatchlistToMal(false);
   }
   // Share verified public details across both feeds, with a bounded freshness window.
   function animeDetails(id) {
@@ -785,10 +759,7 @@ export function createAnimeStore({
     };
     lastDiscoverySearch = search;
     // Cached, verified picks can advance without ever entering the loading UI.
-    if (
-      pool.length &&
-      (!state.session.connected || now() - lastMalCheck < BACKGROUND_REFRESH_MS)
-    ) {
+    if (pool.length) {
       const readyIds = new Set(
         [...details]
           .filter(([, e]) => e.expires > Date.now())
@@ -855,16 +826,13 @@ export function createAnimeStore({
       busy: true,
       error: "",
       discoveryLoading: true,
-      discoveryStage: state.session.connected
-        ? "Checking your MyAnimeList…"
-        : "Finding a match…",
+      discoveryStage: "Finding a match…",
       discoveryWork: "",
       discoveryStatus: "",
       discoveryProgress: null,
     });
     try {
       await yieldToBrowser();
-      await checkMalFreshness();
       // Optional enrichment and neighbor expansion run after the card is visible.
       // A first card needs catalog metadata and verification, not a completed enrichment pass.
       // Page reads and detail checks have separate budgets. Filtered/duplicate
@@ -1117,8 +1085,7 @@ export function createAnimeStore({
   }
   /**
    * Four independent actions, not two combined ratings.
-   * Good/Bad mean already seen. Only Would watch may write to MAL, and only
-   * when the user's optional auto-add setting is enabled.
+   * Good/Bad mean already seen. Would watch also saves to a linked MAL list.
    */
   async function react(action, target = null) {
     const anime = target || state.current;
@@ -1180,14 +1147,13 @@ export function createAnimeStore({
     });
     if (!target) commitComparison(entry);
     entry.after = state.reactions[anime.id];
+    const saveToLinkedMal =
+      action === "watch" && state.session.connected && !state.preview;
+    if (saveToLinkedMal) pendingMalPlans.add(anime.id);
     await persist();
     try {
-      if (
-        action === "watch" &&
-        state.settings.autoAdd &&
-        state.session.connected &&
-        !state.preview
-      ) {
+      if (saveToLinkedMal) {
+        update({ malSyncError: "" });
         const result = await addToMal(anime);
         entry.receipt = result.receipt;
       } else if (action !== "watch") {
@@ -1232,35 +1198,50 @@ export function createAnimeStore({
         },
       ],
     });
+    if (pendingMalPlans.delete(anime.id)) void persist(false);
     return result;
   }
-  /** Only opt-in sends site saves to MAL. Each server write rechecks MAL status,
-   * so a stale import can never turn a completed/dropped show back into a plan.
-   * Stop on the first failure; a retry refreshes MAL before resuming missing titles.
-   */
-  function syncWatchlistToMal(refresh = true) {
+  // Bulk transfers are optional. Explicit Would watch saves can always be retried.
+  // The server checks current MAL status before creating each plan.
+  function syncWatchlistToMal(refresh = true, includeExisting = true) {
     if (watchlistSyncPending) return watchlistSyncPending;
-    const pending = runWatchlistSync(refresh).finally(() => {
+    const pending = runWatchlistSync(refresh, includeExisting).finally(() => {
       if (watchlistSyncPending === pending) watchlistSyncPending = null;
     });
     watchlistSyncPending = pending;
     return pending;
   }
-  async function runWatchlistSync(refresh = true) {
+  async function runWatchlistSync(refresh, includeExisting) {
     if (!state.session.connected || state.preview) return;
     const generation = sessionGeneration;
     update({ malSyncError: "" });
     try {
       if (refresh) await readList();
       if (generation !== sessionGeneration) return;
-      const entries = missingMalPlans(state.reactions, state.list);
+      const missing = missingMalPlans(state.reactions, state.list);
+      const missingIds = new Set(missing.map(({ anime }) => anime.id));
+      const queued = [...pendingMalPlans].filter((id) => missingIds.has(id));
+      if (queued.length !== pendingMalPlans.size) {
+        pendingMalPlans = new Set(queued);
+        void persist(false);
+      }
+      const entries = includeExisting
+        ? missing
+        : missing.filter(({ anime }) => pendingMalPlans.has(anime.id));
+      if (!entries.length) return;
       let done = 0;
       update({ malSyncProgress: { done, total: entries.length } });
       for (const { anime } of entries) {
         if (generation !== sessionGeneration) return;
         // A save may have been removed while an earlier upload was pending.
         if (state.reactions[anime.id]?.action !== "watch") continue;
-        await addToMal(anime);
+        const result = await addToMal(anime);
+        const entry = history.findLast(
+          (choice) =>
+            choice.anime.id === anime.id &&
+            sameReaction(choice.after, state.reactions[anime.id]),
+        );
+        if (entry && result.receipt) entry.receipt = result.receipt;
         update({ malSyncProgress: { done: ++done, total: entries.length } });
       }
     } catch (error) {
@@ -1301,6 +1282,7 @@ export function createAnimeStore({
       return;
     }
     update({ busy: true, busyMessage: "Undoing your choice…" });
+    if (watchlistSyncPending) await watchlistSyncPending;
     history.splice(index, 1);
     let message = entry.skip ? "Skip undone." : "Reaction undone.";
     if (entry.receipt) {
@@ -1323,6 +1305,7 @@ export function createAnimeStore({
       skipped.delete(entry.anime.id);
     } else if (entry.before) reactions[entry.anime.id] = entry.before;
     else delete reactions[entry.anime.id];
+    if (!entry.skip) pendingMalPlans.delete(entry.anime.id);
     recent = recent.filter((a) => a.id !== entry.anime.id);
     update({
       reactions,
@@ -1383,10 +1366,11 @@ export function createAnimeStore({
     firstCardDisplayed = false;
     refillPending = null;
     watchlistSyncPending = null;
+    malRefreshPending = null;
+    pendingMalPlans.clear();
     preferenceVersion++;
     preferencesUnsynced = false;
     viewingPreferencesBefore = null;
-    lastMalCheck = -Infinity;
     lastAccountCheck = -Infinity;
     cloudSync?.dispose();
     cloudSync = null;
@@ -1395,6 +1379,8 @@ export function createAnimeStore({
       syncError: "",
       malSyncError: "",
       malSyncProgress: null,
+      malRefreshing: false,
+      malListLoaded: false,
     });
     history = [];
     expandedSeeds.clear();
@@ -1461,7 +1447,6 @@ export function createAnimeStore({
         // Account state and the MAL list are independent reads. Keep both off
         // each other’s critical path, but complete both before choosing a card.
         listWarmup = readList().catch((error) => {
-          update({ session: { ...session, connected: false }, list: [] });
           notify(error.message);
         });
       } catch (error) {
@@ -1606,7 +1591,6 @@ export function createAnimeStore({
     });
     try {
       await yieldToBrowser();
-      await checkMalFreshness();
       const taste = buildRecommendationTaste();
       if (!taste) {
         update({
@@ -1805,7 +1789,7 @@ export function createAnimeStore({
       })();
       return accountRefresh;
     },
-    refreshMalIfStale,
+    retryAccountWrites: () => cloudSync?.flush().catch(() => {}),
     loadRecommendations,
     async inspectPersistence() {
       const key = "anime-shuffle:" + profileKey;
@@ -2218,6 +2202,7 @@ export function createAnimeStore({
         }
         const reactions = { ...state.reactions };
         delete reactions[id];
+        pendingMalPlans.delete(id);
         history = history.filter((entry) => entry.anime.id !== id);
         update({
           reactions,
@@ -2255,25 +2240,47 @@ export function createAnimeStore({
         update({ busy: false });
       }
     },
-    async refreshList() {
-      if (state.busy) return;
-      update({ busy: true });
-      try {
-        await readList();
-        if (state.settings.autoAdd) await syncWatchlistToMal(false);
-        if (
-          state.current &&
-          state.list.some((anime) => anime.id === state.current.id)
-        )
-          await next();
-        notify(
-          "MAL list refreshed. Your watchlist is up to date. Refresh picks when you want a new shortlist.",
-        );
-      } catch (error) {
-        notify(error.message);
-      } finally {
-        update({ busy: false });
-      }
+    refreshList({ background = false, reuseStartupList = false } = {}) {
+      if (malRefreshPending) return malRefreshPending;
+      if (state.busy || !state.session.connected || state.preview) return;
+      if (reuseStartupList && !pendingMalPlans.size) return;
+      const generation = sessionGeneration;
+      const pending = (async () => {
+        try {
+          if (watchlistSyncPending) await watchlistSyncPending;
+          if (generation !== sessionGeneration) return;
+          if (!reuseStartupList) await readList();
+          if (generation !== sessionGeneration) return;
+          if (
+            (!background || !state.busy) &&
+            (state.settings.autoAdd || pendingMalPlans.size)
+          )
+            await syncWatchlistToMal(false, state.settings.autoAdd);
+          if (generation !== sessionGeneration || background) return;
+          if (
+            state.current &&
+            state.list.some((anime) => anime.id === state.current.id)
+          )
+            await next();
+          if (!state.malSyncError)
+            notify(
+              "MAL list refreshed. Refresh picks when you want a new shortlist.",
+            );
+        } catch (error) {
+          if (generation === sessionGeneration)
+            notify(
+              "Couldn't refresh MyAnimeList. Using your last synced list. " +
+                error.message,
+            );
+        }
+      })().finally(() => {
+        if (malRefreshPending === pending) malRefreshPending = null;
+        if (generation === sessionGeneration)
+          update({ malRefreshing: false, ...(!background && { busy: false }) });
+      });
+      malRefreshPending = pending;
+      update({ malRefreshing: true, ...(!background && { busy: true }) });
+      return pending;
     },
     async disconnect(malOnly = false) {
       try {
@@ -2289,6 +2296,7 @@ export function createAnimeStore({
       if (state.busy) return;
       history = [];
       skipped.clear();
+      pendingMalPlans.clear();
       skipUntil = {};
       recent = [];
       update({

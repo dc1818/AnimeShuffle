@@ -132,7 +132,7 @@ test("sectioned settings and preferences preserve state, account controls and sa
     assert.equal(support.hasAttribute("target"), false);
     assert.equal(document.querySelector("#support-title"), null);
     assert.ok(
-      document.querySelector('[aria-label="Auto-add watchlist to MyAnimeList"]')
+      document.querySelector('[aria-label="Sync existing saves and imports to MyAnimeList"]')
         .disabled,
     );
     assert.equal(
@@ -142,7 +142,7 @@ test("sectioned settings and preferences preserve state, account controls and sa
       true,
     );
     await act(async () => connect(true));
-    await click('[aria-label="Auto-add watchlist to MyAnimeList"]');
+    await click('[aria-label="Sync existing saves and imports to MyAnimeList"]');
     assert.equal(current.settings.autoAdd, true);
     await act(async () =>
       [...document.querySelectorAll("button")]
@@ -156,7 +156,7 @@ test("sectioned settings and preferences preserve state, account controls and sa
     await change(".panel-mobile-select select", "account");
     assert.ok(
       document.querySelector(
-        '[aria-label="Auto-add watchlist to MyAnimeList"]',
+        '[aria-label="Sync existing saves and imports to MyAnimeList"]',
       ),
     );
     assert.equal(current.settings.autoAdd, true);

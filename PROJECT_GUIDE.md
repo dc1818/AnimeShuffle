@@ -64,7 +64,8 @@ Keep titles found on Anime Shuffle alongside your MyAnimeList Plan to Watch entr
 
 - Export a readable text list or a JSON backup.
 - Import an Anime Shuffle text export or JSON backup with format validation and duplicate detection. JSON keeps full metadata; text restores titles by their MAL links and preserves saved dates to the day.
-- Optionally add site saves and imports to MAL Plan to Watch.
+- With a connected account, Would watch adds titles to MAL Plan to Watch. You can also opt in to sync earlier saves and imports.
+- Open Watchlist or choose Refresh MAL to fetch the latest MAL list.
 - Remove entries from both lists after confirmation when the title is also on MAL.
 
 MAL provides a last-updated timestamp rather than the original date a title was added to Plan to Watch. The app labels that distinction instead of guessing an added date.
