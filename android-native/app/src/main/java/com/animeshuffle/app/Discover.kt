@@ -123,11 +123,10 @@ internal fun DiscoverScreen(
         val compact = maxHeight < 530.dp || maxWidth < 355.dp
         val gap = if (compact) 8.dp else 13.dp
         val controls = @Composable { modifier: Modifier ->
-            val shape = RoundedCornerShape(if (compact) 16.dp else 20.dp)
-            Column(modifier.clip(shape).background(Color(0xED0C1B29))
-                .border(1.dp, Color(0xFF3E596B), shape).padding(top = if (compact) 2.dp else 4.dp),
+            Column(modifier.background(Color(0xEC0B1B2A)),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(Modifier.fillMaxWidth()) {
+                HorizontalDivider(color = Color(0xFF425F71))
+                Row(Modifier.fillMaxWidth().padding(horizontal = 5.dp).padding(top = if (compact) 2.dp else 5.dp)) {
                     Reaction.entries.forEach { choice ->
                         val enabled = allowed(choice) && !state.busy
                         val highlight = stamp == choice
@@ -147,18 +146,10 @@ internal fun DiscoverScreen(
                         }
                     }
                 }
-                HorizontalDivider(Modifier.padding(horizontal = 12.dp), color = Color(0xFF2A4151))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { onUndo() }, enabled = state.canUndo && !state.busy,
-                        modifier = Modifier.weight(1f)) {
-                        WebsiteIcon(R.drawable.ic_undo, null, LocalContentColor.current, 19)
-                        Text("Undo", Modifier.padding(start = 6.dp))
-                    }
-                    VerticalDivider(Modifier.height(16.dp), color = LineColor)
-                    TextButton(onClick = { onSkip(anime.id) }, enabled = !state.busy, modifier = Modifier.weight(1f)) {
-                        WebsiteIcon(R.drawable.ic_skip, null, LocalContentColor.current, 19)
-                        Text("Skip", Modifier.padding(start = 6.dp))
-                    }
+                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(top = 1.dp, bottom = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    SecondaryAction("Undo", R.drawable.ic_undo, state.canUndo && !state.busy, onUndo)
+                    SecondaryAction("Skip", R.drawable.ic_skip, !state.busy) { onSkip(anime.id) }
                 }
             }
         }
@@ -174,10 +165,25 @@ internal fun DiscoverScreen(
             Column(Modifier.fillMaxSize().padding(top = gap)) {
                 poster(Modifier.weight(1f).fillMaxWidth().padding(horizontal = gap))
                 Spacer(Modifier.height(gap - 3.dp))
-                controls(Modifier.fillMaxWidth().padding(horizontal = if (compact) 6.dp else 11.dp)
-                    .padding(bottom = if (compact) 6.dp else 9.dp))
+                controls(Modifier.fillMaxWidth())
             }
         }
+    }
+}
+
+@Composable
+private fun RowScope.SecondaryAction(label: String, icon: Int, enabled: Boolean, action: () -> Unit) {
+    OutlinedButton(
+        onClick = action, enabled = enabled, modifier = Modifier.weight(1f).height(48.dp),
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, Color(0xFF395568).copy(alpha = if (enabled) 1f else .4f)),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = Color(0xFF172C3B), disabledContainerColor = Color(0x66172C3B),
+            contentColor = AccentColor, disabledContentColor = AccentColor.copy(alpha = .4f)),
+        contentPadding = PaddingValues(horizontal = 4.dp),
+    ) {
+        WebsiteIcon(icon, null, LocalContentColor.current, 19)
+        Text(label, Modifier.padding(start = 6.dp))
     }
 }
 
