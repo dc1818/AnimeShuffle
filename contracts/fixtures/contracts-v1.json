@@ -1,0 +1,587 @@
+{
+  "schema": 1,
+  "source": "0ffef22ba73af9a56bfb5563c49551dc001213ce",
+  "cases": [
+    {
+      "client": "web",
+      "name": "guest",
+      "method": "GET",
+      "path": "/api/session",
+      "staleToken": false,
+      "status": 200,
+      "rotated": true,
+      "response": {
+        "hosted": true,
+        "cloudSync": true,
+        "guestAnalyticsEnabled": true,
+        "configured": true,
+        "oauthConfigured": false,
+        "connected": false,
+        "csrf": "<session-csrf>",
+        "account": null,
+        "admin": false,
+        "preferences": {
+          "comparisons": [],
+          "scoreMin": null,
+          "scoreMax": null,
+          "includeNonCanonMovies": false,
+          "includeNsfw": false,
+          "favoriteGenres": [],
+          "preferredNodes": [],
+          "restrictNodes": false,
+          "requiredCategories": [],
+          "requiredThemes": [],
+          "restrictGenres": false,
+          "favoriteAnime": [],
+          "formats": [],
+          "lengths": [],
+          "finishedOnly": false,
+          "includeUnknown": true,
+          "childrenTitles": "hide"
+        },
+        "onboardingComplete": false
+      }
+    },
+    {
+      "client": "web",
+      "name": "register",
+      "method": "POST",
+      "path": "/api/account/register",
+      "requestBody": {
+        "username": "ExampleViewer",
+        "password": "<synthetic-password>"
+      },
+      "staleToken": false,
+      "status": 200,
+      "rotated": true,
+      "response": {
+        "hosted": true,
+        "cloudSync": true,
+        "guestAnalyticsEnabled": true,
+        "configured": true,
+        "oauthConfigured": false,
+        "connected": false,
+        "csrf": "<session-csrf>",
+        "account": {
+          "id": "local:synthetic-viewer",
+          "name": "ExampleViewer",
+          "provider": "local"
+        },
+        "admin": false,
+        "preferences": {
+          "comparisons": [],
+          "scoreMin": null,
+          "scoreMax": null,
+          "includeNonCanonMovies": false,
+          "includeNsfw": false,
+          "favoriteGenres": [],
+          "preferredNodes": [],
+          "restrictNodes": false,
+          "requiredCategories": [],
+          "requiredThemes": [],
+          "restrictGenres": false,
+          "favoriteAnime": [],
+          "formats": [],
+          "lengths": [],
+          "finishedOnly": false,
+          "includeUnknown": true,
+          "childrenTitles": "hide"
+        },
+        "onboardingComplete": false
+      }
+    },
+    {
+      "client": "android",
+      "name": "second-guest",
+      "method": "GET",
+      "path": "/api/session",
+      "staleToken": false,
+      "status": 200,
+      "rotated": true,
+      "response": {
+        "hosted": true,
+        "cloudSync": true,
+        "guestAnalyticsEnabled": true,
+        "configured": true,
+        "oauthConfigured": false,
+        "connected": false,
+        "csrf": "<session-csrf>",
+        "account": null,
+        "admin": false,
+        "preferences": {
+          "comparisons": [],
+          "scoreMin": null,
+          "scoreMax": null,
+          "includeNonCanonMovies": false,
+          "includeNsfw": false,
+          "favoriteGenres": [],
+          "preferredNodes": [],
+          "restrictNodes": false,
+          "requiredCategories": [],
+          "requiredThemes": [],
+          "restrictGenres": false,
+          "favoriteAnime": [],
+          "formats": [],
+          "lengths": [],
+          "finishedOnly": false,
+          "includeUnknown": true,
+          "childrenTitles": "hide"
+        },
+        "onboardingComplete": false
+      }
+    },
+    {
+      "client": "android",
+      "name": "login",
+      "method": "POST",
+      "path": "/api/account/login",
+      "requestBody": {
+        "username": "ExampleViewer",
+        "password": "<synthetic-password>"
+      },
+      "staleToken": false,
+      "status": 200,
+      "rotated": true,
+      "response": {
+        "hosted": true,
+        "cloudSync": true,
+        "guestAnalyticsEnabled": true,
+        "configured": true,
+        "oauthConfigured": false,
+        "connected": false,
+        "csrf": "<session-csrf>",
+        "account": {
+          "id": "local:synthetic-viewer",
+          "name": "ExampleViewer",
+          "provider": "local"
+        },
+        "admin": false,
+        "preferences": {
+          "comparisons": [],
+          "scoreMin": null,
+          "scoreMax": null,
+          "includeNonCanonMovies": false,
+          "includeNsfw": false,
+          "favoriteGenres": [],
+          "preferredNodes": [],
+          "restrictNodes": false,
+          "requiredCategories": [],
+          "requiredThemes": [],
+          "restrictGenres": false,
+          "favoriteAnime": [],
+          "formats": [],
+          "lengths": [],
+          "finishedOnly": false,
+          "includeUnknown": true,
+          "childrenTitles": "hide"
+        },
+        "onboardingComplete": false
+      }
+    },
+    {
+      "client": "android",
+      "name": "initial-state",
+      "method": "GET",
+      "path": "/api/account/state",
+      "staleToken": false,
+      "status": 200,
+      "rotated": false,
+      "response": {
+        "revision": 0,
+        "reactions": {},
+        "settings": {
+          "autoAdd": false
+        },
+        "preferences": {
+          "comparisons": [],
+          "scoreMin": null,
+          "scoreMax": null,
+          "includeNonCanonMovies": false,
+          "includeNsfw": false,
+          "favoriteGenres": [],
+          "preferredNodes": [],
+          "restrictNodes": false,
+          "requiredCategories": [],
+          "requiredThemes": [],
+          "restrictGenres": false,
+          "favoriteAnime": [],
+          "formats": [],
+          "lengths": [],
+          "finishedOnly": false,
+          "includeUnknown": true,
+          "childrenTitles": "hide"
+        },
+        "onboardingComplete": false
+      }
+    },
+    {
+      "client": "web",
+      "name": "normalized-detail",
+      "method": "GET",
+      "path": "/api/anime/42",
+      "staleToken": false,
+      "status": 200,
+      "rotated": false,
+      "response": {
+        "id": 42,
+        "title": "Example Series",
+        "englishTitle": "",
+        "japaneseTitle": "",
+        "synonyms": [],
+        "originalTitle": "Example Series",
+        "image": "",
+        "synopsis": "",
+        "adaptationSource": "",
+        "continuity": "unknown",
+        "genres": [
+          "Action"
+        ],
+        "episodes": 12,
+        "format": "tv",
+        "year": null,
+        "duration": 24,
+        "status": "finished_airing",
+        "score": 7.8,
+        "scoreVotes": null,
+        "members": null,
+        "ageRating": "",
+        "studios": [],
+        "nsfw": "white",
+        "prequels": [],
+        "sequels": [],
+        "recommendations": []
+      }
+    },
+    {
+      "client": "web",
+      "name": "web-saves-title",
+      "method": "POST",
+      "path": "/api/account/state",
+      "requestBody": {
+        "revision": 0,
+        "changes": [
+          {
+            "id": 42,
+            "reaction": {
+              "action": "watch",
+              "at": 1700000000000,
+              "anime": {
+                "id": 42,
+                "title": "Example Series",
+                "englishTitle": "",
+                "japaneseTitle": "",
+                "synonyms": [],
+                "originalTitle": "Example Series",
+                "image": "",
+                "synopsis": "",
+                "adaptationSource": "",
+                "continuity": "unknown",
+                "genres": [
+                  "Action"
+                ],
+                "episodes": 12,
+                "format": "tv",
+                "year": null,
+                "duration": 24,
+                "status": "finished_airing",
+                "score": 7.8,
+                "scoreVotes": null,
+                "members": null,
+                "ageRating": "",
+                "studios": [],
+                "nsfw": "white",
+                "prequels": [],
+                "sequels": [],
+                "recommendations": []
+              }
+            }
+          }
+        ]
+      },
+      "staleToken": false,
+      "status": 200,
+      "rotated": false,
+      "response": {
+        "revision": 1
+      }
+    },
+    {
+      "client": "android",
+      "name": "stale-edit",
+      "method": "POST",
+      "path": "/api/account/state",
+      "requestBody": {
+        "revision": 0,
+        "changes": [],
+        "settings": {
+          "autoAdd": true
+        }
+      },
+      "staleToken": false,
+      "status": 409,
+      "rotated": false,
+      "response": {
+        "error": "Account changed on another device. Refresh and retry.",
+        "code": "sync_conflict"
+      }
+    },
+    {
+      "client": "android",
+      "name": "refresh-after-conflict",
+      "method": "GET",
+      "path": "/api/account/state",
+      "staleToken": false,
+      "status": 200,
+      "rotated": false,
+      "response": {
+        "revision": 1,
+        "reactions": {
+          "42": {
+            "anime": {
+              "id": 42,
+              "title": "Example Series",
+              "originalTitle": "Example Series",
+              "englishTitle": "",
+              "japaneseTitle": "",
+              "synonyms": [],
+              "genres": [
+                "Action"
+              ],
+              "image": "",
+              "format": "tv",
+              "status": "finished_airing",
+              "duration": 24,
+              "episodes": 12,
+              "synopsis": "",
+              "nsfw": "white",
+              "score": 7.8,
+              "ageRating": "",
+              "scoreVotes": null
+            },
+            "at": 1700000000000,
+            "action": "watch"
+          }
+        },
+        "settings": {
+          "autoAdd": false
+        },
+        "preferences": {
+          "comparisons": [],
+          "scoreMin": null,
+          "scoreMax": null,
+          "includeNonCanonMovies": false,
+          "includeNsfw": false,
+          "favoriteGenres": [],
+          "preferredNodes": [],
+          "restrictNodes": false,
+          "requiredCategories": [],
+          "requiredThemes": [],
+          "restrictGenres": false,
+          "favoriteAnime": [],
+          "formats": [],
+          "lengths": [],
+          "finishedOnly": false,
+          "includeUnknown": true,
+          "childrenTitles": "hide"
+        },
+        "onboardingComplete": false
+      }
+    },
+    {
+      "client": "android",
+      "name": "rebase-settings",
+      "method": "POST",
+      "path": "/api/account/state",
+      "requestBody": {
+        "revision": 1,
+        "changes": [],
+        "settings": {
+          "autoAdd": true
+        }
+      },
+      "staleToken": false,
+      "status": 200,
+      "rotated": false,
+      "response": {
+        "revision": 2
+      }
+    },
+    {
+      "client": "web",
+      "name": "web-sees-both",
+      "method": "GET",
+      "path": "/api/account/state",
+      "staleToken": false,
+      "status": 200,
+      "rotated": false,
+      "response": {
+        "revision": 2,
+        "reactions": {
+          "42": {
+            "anime": {
+              "id": 42,
+              "title": "Example Series",
+              "originalTitle": "Example Series",
+              "englishTitle": "",
+              "japaneseTitle": "",
+              "synonyms": [],
+              "genres": [
+                "Action"
+              ],
+              "image": "",
+              "format": "tv",
+              "status": "finished_airing",
+              "duration": 24,
+              "episodes": 12,
+              "synopsis": "",
+              "nsfw": "white",
+              "score": 7.8,
+              "ageRating": "",
+              "scoreVotes": null
+            },
+            "at": 1700000000000,
+            "action": "watch"
+          }
+        },
+        "settings": {
+          "autoAdd": true
+        },
+        "preferences": {
+          "comparisons": [],
+          "scoreMin": null,
+          "scoreMax": null,
+          "includeNonCanonMovies": false,
+          "includeNsfw": false,
+          "favoriteGenres": [],
+          "preferredNodes": [],
+          "restrictNodes": false,
+          "requiredCategories": [],
+          "requiredThemes": [],
+          "restrictGenres": false,
+          "favoriteAnime": [],
+          "formats": [],
+          "lengths": [],
+          "finishedOnly": false,
+          "includeUnknown": true,
+          "childrenTitles": "hide"
+        },
+        "onboardingComplete": false
+      }
+    },
+    {
+      "client": "android",
+      "name": "stale-csrf",
+      "method": "POST",
+      "path": "/api/account/preferences",
+      "requestBody": {
+        "preferences": {}
+      },
+      "staleToken": true,
+      "status": 403,
+      "rotated": false,
+      "response": {
+        "error": "Session verification failed. Reload and try again.",
+        "code": "request_failed"
+      }
+    },
+    {
+      "client": "android",
+      "name": "unlinked-plan",
+      "method": "POST",
+      "path": "/api/plan",
+      "requestBody": {
+        "id": 42
+      },
+      "staleToken": false,
+      "status": 401,
+      "rotated": false,
+      "response": {
+        "error": "Connect MyAnimeList first.",
+        "code": "login_required"
+      }
+    },
+    {
+      "client": "android",
+      "name": "remove-site-save",
+      "method": "POST",
+      "path": "/api/account/state",
+      "requestBody": {
+        "revision": 2,
+        "changes": [
+          {
+            "id": 42,
+            "reaction": null
+          }
+        ]
+      },
+      "staleToken": false,
+      "status": 200,
+      "rotated": false,
+      "response": {
+        "revision": 3
+      }
+    },
+    {
+      "client": "web",
+      "name": "web-sees-removal",
+      "method": "GET",
+      "path": "/api/account/state",
+      "staleToken": false,
+      "status": 200,
+      "rotated": false,
+      "response": {
+        "revision": 3,
+        "reactions": {},
+        "settings": {
+          "autoAdd": true
+        },
+        "preferences": {
+          "comparisons": [],
+          "scoreMin": null,
+          "scoreMax": null,
+          "includeNonCanonMovies": false,
+          "includeNsfw": false,
+          "favoriteGenres": [],
+          "preferredNodes": [],
+          "restrictNodes": false,
+          "requiredCategories": [],
+          "requiredThemes": [],
+          "restrictGenres": false,
+          "favoriteAnime": [],
+          "formats": [],
+          "lengths": [],
+          "finishedOnly": false,
+          "includeUnknown": true,
+          "childrenTitles": "hide"
+        },
+        "onboardingComplete": false
+      }
+    },
+    {
+      "client": "android",
+      "name": "logout",
+      "method": "POST",
+      "path": "/api/logout",
+      "requestBody": {},
+      "staleToken": false,
+      "status": 200,
+      "rotated": true,
+      "response": {
+        "csrf": "<session-csrf>"
+      }
+    },
+    {
+      "client": "android",
+      "name": "signed-out-state",
+      "method": "GET",
+      "path": "/api/account/state",
+      "staleToken": false,
+      "status": 401,
+      "rotated": false,
+      "response": {
+        "error": "Sign in to save your account data.",
+        "code": "login_required"
+      }
+    }
+  ]
+}
