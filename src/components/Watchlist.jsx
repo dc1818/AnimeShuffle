@@ -448,7 +448,12 @@ function WatchlistView({ state, store, onDiscover, memory }) {
             <section className="watchlist-transfer-section" aria-label="Export watchlist options">
               <h3>Save a copy</h3>
               <p>Download every title in the current list, including titles hidden by filters.</p>
-              <p>Choose JSON to move saved titles to the Anime Shuffle native Android preview. Open Import / export in the Android Watchlist to restore the file.</p>
+              {!state.session.staticMode && (
+                <p>
+                  If you have the native Android preview, choose JSON and restore
+                  it from Import / export in the app’s Watchlist.
+                </p>
+              )}
               <div className="watchlist-export-controls">
             <label className="backup-format">
               Export format
