@@ -20,7 +20,7 @@ class PublicCatalog(private val dao: LocalDao) {
     }
 
     suspend fun load(offset: Int): Page = withContext(Dispatchers.IO) {
-        val response = get("/api/catalog?source=popular&offset=$offset")
+        val response = PublicMedia.get("/api/catalog?source=popular&offset=$offset")
         val next = if (response.isNull("nextOffset")) null else response.getInt("nextOffset")
         require(next == null || next in (offset + 1)..1_000_000) { "Invalid page cursor" }
         val normalized = JSONArray()
@@ -35,22 +35,8 @@ class PublicCatalog(private val dao: LocalDao) {
 
     suspend fun detail(id: Long): AnimeSummary? = withContext(Dispatchers.IO) {
         require(id > 0)
-        val entry = get("/api/anime/$id")
+        val entry = PublicMedia.get("/api/anime/$id")
         if (safe(entry)) decodeEntry(entry) else null
-    }
-
-    private fun get(path: String): JSONObject {
-        val connection = URL("https://animeshuffle.com$path").openConnection() as HttpURLConnection
-        connection.instanceFollowRedirects = false
-        connection.connectTimeout = 10_000
-        connection.readTimeout = 15_000
-        connection.setRequestProperty("Accept", "application/json")
-        try {
-            check(connection.responseCode == 200) { "Catalog request failed" }
-            return JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
-        } finally {
-            connection.disconnect()
-        }
     }
 
     private fun safe(entry: JSONObject): Boolean {
@@ -74,15 +60,14 @@ class PublicCatalog(private val dao: LocalDao) {
         val prequels = entry.optJSONArray("prequels") ?: JSONArray()
         val tags = (0 until genres.length()).map { genres.optString(it) }
         val demographic = tags.filter { it.lowercase() in setOf("shounen", "shoujo", "seinen", "josei", "kids") }
-        val source = entry.optString("image")
-        val uri = runCatching { URI(source) }.getOrNull()
-        val image = if (uri?.scheme == "https" && uri.host in setOf("cdn.myanimelist.net", "api-cdn.myanimelist.net") &&
-            uri.path.startsWith("/images/anime/")) {
-            "https://animeshuffle.com/api/image?url=" + URLEncoder.encode(source, "UTF-8")
-        } else null
+        val image = PublicMedia.imageUrl(entry.optString("image"))
+        val studios = entry.optJSONArray("studios") ?: JSONArray()
         return AnimeSummary(
             id = entry.getLong("id"),
             title = entry.optString("englishTitle").takeIf { it.isNotBlank() } ?: entry.getString("title"),
+            originalTitle = entry.optString("title"),
+            minutes = entry.optInt("duration"),
+            studios = (0 until studios.length()).joinToString(", ") { studios.optString(it) },
             format = entry.optString("format").uppercase(),
             episodes = entry.optInt("episodes"),
             status = entry.optString("status"),
@@ -94,5 +79,51 @@ class PublicCatalog(private val dao: LocalDao) {
             audience = demographic.joinToString(", ").ifBlank { "Not listed" },
             prequels = (0 until prequels.length()).map { prequels.optLong(it) }.filter { it > 0 },
         )
+    }
+}
+
+internal object PublicMedia {
+    fun get(path: String): JSONObject {
+        val connection = URL("https://animeshuffle.com$path").openConnection() as HttpURLConnection
+        connection.instanceFollowRedirects = false
+        connection.connectTimeout = 10_000
+        connection.readTimeout = 15_000
+        connection.setRequestProperty("Accept", "application/json")
+        try {
+            check(connection.responseCode == 200) { "Catalog request failed" }
+            return JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    fun imageUrl(source: String): String? {
+        val uri = runCatching { URI(source) }.getOrNull()
+        return if (uri?.scheme == "https" && uri.host in setOf("cdn.myanimelist.net", "api-cdn.myanimelist.net") &&
+            uri.path.startsWith("/images/anime/")) {
+            "https://animeshuffle.com/api/image?url=" + URLEncoder.encode(source, "UTF-8")
+        } else null
+    }
+
+    data class Link(val url: String, val label: String)
+
+    suspend fun load(id: Long, trailers: Boolean): List<Link> = withContext(Dispatchers.IO) {
+        require(id > 0)
+        if (trailers) {
+            val response = get("/api/trailer/$id")
+            val items = response.optJSONArray("trailers") ?: JSONArray()
+            val valid = Regex("[A-Za-z0-9_-]{11}")
+            fun video(key: String, title: String): Link? = if (valid.matches(key))
+                Link("https://www.youtube.com/watch?v=$key", title.ifBlank { "Preview" }) else null
+            (0 until items.length()).mapNotNull {
+                val item = items.optJSONObject(it) ?: return@mapNotNull null
+                video(item.optString("videoId"), item.optString("title"))
+            }.ifEmpty { listOfNotNull(video(response.optString("videoId"), "Preview")) }
+        } else {
+            val items = get("/api/pictures/$id").getJSONArray("pictures")
+            (0 until items.length()).mapNotNull { i ->
+                imageUrl(items.optJSONObject(i)?.optString("image").orEmpty())?.let { Link(it, "Image ${i + 1}") }
+            }
+        }
     }
 }

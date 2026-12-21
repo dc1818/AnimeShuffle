@@ -17,6 +17,9 @@ data class AnimeSummary(
     val year: Int = 0,
     val genres: String = "",
     val audience: String = "Not listed",
+    val originalTitle: String = "",
+    val minutes: Int = 0,
+    val studios: String = "",
     val prequels: List<Long> = emptyList(),
 )
 

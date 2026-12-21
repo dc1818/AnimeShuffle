@@ -19,4 +19,10 @@ Use Android SDK 36 and JDK 17 or later. From this directory on Windows:
 
 The preview variants have independent local storage and debug signing. The live preview supports the original four swipe directions, reaction buttons, Skip and Undo, a local Watchlist and version 1 Watchlist JSON import/export.
 
-The live catalog uses the public popular endpoint and initial content exclusions. Native account and MAL connections, full ranking and candidate selection, settings/preferences, trailer playback and release signing remain implementation milestones.
+## Mobile layout and controls
+
+The 0.3.0 preview uses a compact card on short screens and wraps navigation at larger font scales. Swipe anywhere in the artwork area. Left records Good, right records Bad, up saves to Watchlist and down records Won’t watch. Settings can turn swiping off. Tap the artwork to see trailer links. These open externally in YouTube or the default browser.
+
+The live Watchlist supports search by original or English title, format filtering, ordering by date saved, title or episode count, and JSON transfer. Export includes every saved title even when filters are active. Imported entries outside the cached catalog have limited metadata. The details dialog loads synopsis, attributes, trailers and images from the public service.
+
+The live catalog uses the public popular endpoint and initial content exclusions. Account and MyAnimeList connections, personalized ranking, broader viewing preferences, embedded playback and release signing remain open.

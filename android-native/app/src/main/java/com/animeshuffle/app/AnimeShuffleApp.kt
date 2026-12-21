@@ -1,6 +1,17 @@
 package com.animeshuffle.app
 
+import androidx.core.content.edit
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
@@ -41,7 +52,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.animeshuffle.app.data.ReactionRow
 import com.animeshuffle.app.data.ImportedTitle
 import com.animeshuffle.app.data.WatchlistBackup
 import com.animeshuffle.app.domain.AnimeSummary
@@ -53,12 +63,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val CanvasColor = Color(0xFF101826)
-private val HeaderColor = Color(0xFF0C161F)
-private val PanelColor = Color(0xFF0E1B25)
-private val AccentColor = Color(0xFF95D9EF)
-private val LineColor = Color(0xFF304A58)
-private val MutedColor = Color(0xFFAEBCCB)
+internal val CanvasColor = Color(0xFF101826)
+internal val HeaderColor = Color(0xFF0C161F)
+internal val PanelColor = Color(0xFF0E1B25)
+internal val AccentColor = Color(0xFF94DCEF)
+internal val LineColor = Color(0xFF304A58)
+internal val MutedColor = Color(0xFFAEBCCB)
 
 @Composable
 fun AnimeShuffleTheme(content: @Composable () -> Unit) {
@@ -72,13 +82,22 @@ fun AnimeShuffleTheme(content: @Composable () -> Unit) {
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val nav = rememberNavController()
+    val context = LocalContext.current
+    val preferences = remember(context) { context.getSharedPreferences("app-settings", 0) }
+    var swiping by remember { mutableStateOf(preferences.getBoolean("swipe", true)) }
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route ?: "discover"
-    var showSettings by remember { mutableStateOf(false) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
+    var initialTab by rememberSaveable { mutableStateOf("Synopsis") }
+    fun showAnime(anime: AnimeSummary, tab: String) {
+        initialTab = tab
+        viewModel.details(anime)
+    }
     Scaffold(
         topBar = {
             Surface(color = HeaderColor) {
@@ -88,18 +107,26 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
                         Text(buildAnnotatedString {
                             append("Anime ")
                             withStyle(SpanStyle(color = AccentColor)) { append("Shuffle") }
-                        }, fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                        }, fontSize = 19.sp, lineHeight = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                        IconButton(onClick = { showSettings = true }) {
+                            Box(Modifier.size(36.dp).border(1.dp, LineColor, RoundedCornerShape(50)),
+                                contentAlignment = Alignment.Center) {
+                                WebsiteIcon(R.drawable.ic_link, "Account and MyAnimeList", AccentColor, 18)
+                            }
+                        }
                         IconButton(onClick = { showSettings = true }) {
                             WebsiteIcon(R.drawable.ic_settings, "Settings", AccentColor, 22)
                         }
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    val largeText = LocalDensity.current.fontScale > 1.15f
+                    FlowRow(Modifier.fillMaxWidth(), maxItemsInEachRow = if (largeText) 2 else 3,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                         listOf("discover" to "Discover", "watchlist" to "Watchlist", "recommendations" to "Recommendations").forEach { (destination, label) ->
                             val selected = route == destination
                             val shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
                             Box(
-                                Modifier.weight(if (destination == "recommendations") 1.45f else 1f)
-                                    .heightIn(min = 42.dp)
+                                Modifier.weight(if (destination == "recommendations") 1.5f else 1f)
+                                    .heightIn(min = 40.dp)
                                     .clip(shape)
                                     .background(if (selected) Color(0xFF193643) else Color.Transparent)
                                     .border(1.dp, if (selected) Color(0xFF26748D) else Color.Transparent, shape)
@@ -113,7 +140,7 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text(label, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold,
+                                    Text(label, fontSize = 11.5.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold,
                                         color = if (selected) Color(0xFFF4FBFF) else Color(0xFFBFCAD8))
                                     if (destination == "watchlist" && state.watchlist.isNotEmpty()) {
                                         Text(state.watchlist.size.toString(), fontSize = 10.sp, lineHeight = 13.sp, color = AccentColor)
@@ -129,43 +156,67 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
         Box(Modifier.fillMaxSize().padding(padding)) {
             Image(painterResource(R.drawable.twilight_riverside), contentDescription = null,
                 contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            Box(Modifier.fillMaxSize().background(CanvasColor.copy(alpha = .65f)))
+            Box(Modifier.fillMaxSize().background(CanvasColor.copy(alpha = .37f)))
             NavHost(navController = nav, startDestination = "discover", modifier = Modifier.fillMaxSize()) {
                 composable("discover") {
                     DiscoverScreen(state, viewModel::react, viewModel::undo, viewModel::initialize,
-                        viewModel::skip, viewModel::loadMore, viewModel::details)
+                        viewModel::skip, viewModel::loadMore, swiping, ::showAnime)
                 }
                 composable("watchlist") {
-                    WatchlistScreen(state, viewModel::undo, viewModel::details, viewModel::importWatchlist)
+                    WatchlistScreen(state, viewModel::undo, ::showAnime, viewModel::importWatchlist)
                 }
                 composable("recommendations") {
-                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Recommendations", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text("${state.reactions.size} / 50 reactions", color = AccentColor)
-                        Text("Personalized recommendations are still being connected in this development build.", color = MutedColor)
-                        Button(onClick = { nav.navigate("discover") { popUpTo("discover") { inclusive = true } } }) { Text("Discover more titles") }
+                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val count = state.reactions.size
+                        Text("KEEP DISCOVERING", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MutedColor, letterSpacing = 1.sp)
+                        Text(if (count < 50) "Your recommendations are getting closer" else "You’ve reached 50 reactions",
+                            fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("Good, Bad, Would watch and Won’t watch all count. Personalized picks aren’t available in this preview yet.",
+                            fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
+                        Text(if (count < 50) "$count / 50 reactions · ${50 - count} to go" else "$count reactions",
+                            fontWeight = FontWeight.Bold)
+                        Button(onClick = { nav.popBackStack("discover", false) }, shape = RoundedCornerShape(10.dp)) {
+                            Text("Continue discovering", fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }
         }
     }
     state.detail?.let { anime ->
-        AlertDialog(onDismissRequest = viewModel::closeDetails,
-            title = { Text(anime.title) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(facts(anime), color = MutedColor)
-                    if (anime.genres.isNotBlank()) Text(anime.genres, color = AccentColor)
-                    Text(anime.synopsis.ifBlank { "Synopsis unavailable." })
-                }
-            },
-            confirmButton = { TextButton(onClick = viewModel::closeDetails) { Text("Close") } },
-        )
+        key(anime.id) { AnimeDialog(anime, initialTab, viewModel::closeDetails) }
     }
     if (showSettings) {
-        AlertDialog(onDismissRequest = { showSettings = false }, title = { Text("Settings") },
-            text = { Text("Account & MyAnimeList synchronization is still being connected. Saves in this build are stored on this device.") },
-            confirmButton = { TextButton(onClick = { showSettings = false }) { Text("Done") } })
+        Dialog(onDismissRequest = { showSettings = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            Surface(Modifier.widthIn(max = 520.dp).fillMaxWidth(.96f), shape = RoundedCornerShape(10.dp),
+                color = PanelColor, border = BorderStroke(1.dp, LineColor)) {
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Settings", Modifier.weight(1f), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                        IconButton(onClick = { showSettings = false }) { WebsiteIcon(R.drawable.ic_close, "Close", MutedColor, 18) }
+                    }
+                    HorizontalDivider(color = LineColor)
+                    Text("Account & MyAnimeList", fontWeight = FontWeight.Bold, color = AccentColor)
+                    Text("Your choices stay on this device. Account and MyAnimeList sync are unavailable in this preview.",
+                        fontSize = 14.sp, lineHeight = 21.sp, color = MutedColor)
+                    if (!BuildCatalog.isFixture) Text("Use Import / export in Watchlist to transfer a JSON backup.",
+                        fontSize = 14.sp, lineHeight = 21.sp, color = MutedColor)
+                    HorizontalDivider(color = LineColor)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Swipe on artwork", Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                        Switch(checked = swiping, onCheckedChange = {
+                            swiping = it
+                            preferences.edit { putBoolean("swipe", swiping) }
+                        })
+                    }
+                    Text("Left · Good     Right · Bad\nUp · Would watch     Down · Won’t watch",
+                        fontSize = 14.sp, lineHeight = 22.sp, color = MutedColor)
+                    Button(onClick = { showSettings = false }, shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.align(Alignment.End)) { Text("Done") }
+                }
+            }
+        }
     }
 }
 
@@ -178,107 +229,103 @@ private fun DiscoverScreen(
     onRetry: () -> Unit,
     onSkip: (Long) -> Unit,
     onLoadMore: () -> Unit,
-    onDetails: (AnimeSummary) -> Unit,
+    swiping: Boolean,
+    onDetails: (AnimeSummary, String) -> Unit,
 ) {
     val anime = state.current
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 30.dp), horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically) {
-            WebsiteIcon(R.drawable.ic_shuffle, null, AccentColor, 16)
-            Spacer(Modifier.width(6.dp))
-            Text(if (BuildCatalog.isFixture) "Offline development preview" else "Discover preview", color = AccentColor, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.width(8.dp))
-            Text("${state.reactions.size} reactions", color = MutedColor, fontSize = 11.sp, lineHeight = 15.sp)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val short = maxHeight < 660.dp
+        val lines = when {
+            maxHeight < 580.dp -> 2
+            short -> 3
+            else -> 5
         }
-        when {
-            !state.ready -> {
-                if (state.busy) CircularProgressIndicator()
-                else Button(onClick = onRetry) { Text("Retry") }
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            FlowRow(Modifier.fillMaxWidth().heightIn(min = 30.dp), horizontalArrangement = Arrangement.Center,
+                verticalArrangement = Arrangement.Center) {
+                Row(Modifier.border(1.dp, Color(0xFF49788A), RoundedCornerShape(20.dp))
+                    .padding(horizontal = 8.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                    WebsiteIcon(R.drawable.ic_shuffle, null, AccentColor, 16)
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (BuildCatalog.isFixture) "Offline preview" else "Getting to know your taste",
+                        color = AccentColor, fontSize = 11.sp, lineHeight = 15.sp, fontWeight = FontWeight.Bold)
+                }
+                Text(if (state.reactions.size == 1) "1 reaction" else "${state.reactions.size} reactions",
+                    modifier = Modifier.padding(start = 6.dp, top = 5.dp), color = MutedColor, fontSize = 11.sp, lineHeight = 15.sp)
             }
-            anime == null -> {
-                if (state.catalogBusy) CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
-                else {
-                    Text(state.catalogMessage ?: if (BuildCatalog.isFixture) "You’ve reached the end of the preview catalog."
-                        else "No eligible titles on this page.", color = MutedColor)
-                    if (!BuildCatalog.isFixture && state.nextOffset != null) Button(onClick = onLoadMore) {
-                        Text(if (state.catalogMessage != null) "Retry" else "Load more titles")
+            when {
+                !state.ready -> {
+                    if (state.busy) CircularProgressIndicator()
+                    else Button(onClick = onRetry) { Text("Retry") }
+                }
+                anime == null -> {
+                    if (state.catalogBusy) CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
+                    else {
+                        Text(state.catalogMessage ?: if (BuildCatalog.isFixture) "You’ve reached the end of the preview catalog."
+                            else "No eligible titles on this page.", color = MutedColor)
+                        if (!BuildCatalog.isFixture && state.nextOffset != null) Button(onClick = onLoadMore) {
+                            Text(if (state.catalogMessage != null) "Retry" else "Load more titles")
+                        }
                     }
                 }
-            }
-            else -> key(anime.id) {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = PanelColor),
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, LineColor),
-                ) {
-                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF405560), Color(0xFF1D2D37)))),
-                            horizontalArrangement = Arrangement.Center) {
-                            Poster(anime, !state.busy) { onReact(anime.id, it) }
-                        }
-                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text("Swipe the artwork", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
-                                fontSize = 11.sp, lineHeight = 14.sp, color = MutedColor)
-                            Text(anime.title, fontSize = 21.sp, lineHeight = 25.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(facts(anime), color = MutedColor, fontSize = 13.sp, lineHeight = 18.sp)
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Audience", color = MutedColor, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.width(80.dp))
-                                Text(anime.audience, color = MutedColor, fontSize = 12.sp, lineHeight = 16.sp)
-                            }
-                            if (anime.genres.isNotBlank()) {
-                                Row {
-                                    Text("Genres", fontSize = 12.sp, lineHeight = 16.sp, color = MutedColor, modifier = Modifier.width(80.dp))
-                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        anime.genres.split(" · ").take(6).forEach { genre ->
-                                            Surface(color = Color(0xFF193643), shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, LineColor)) {
-                                                Text(genre, modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp), fontSize = 11.sp, lineHeight = 14.sp, color = Color(0xFFC1E0EF))
-                                            }
-                                        }
-                                    }
+                else -> key(anime.id) {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = PanelColor),
+                        shape = RoundedCornerShape(16.dp),
+                        border = BorderStroke(1.dp, LineColor),
+                    ) {
+                        Column(Modifier.fillMaxWidth()) {
+                            Poster(anime, !state.busy, swiping, short, { onDetails(anime, "Trailers") }) { onReact(anime.id, it) }
+                            Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalArrangement = Arrangement.spacedBy(if (short) 1.dp else 5.dp)) {
+                                TitleBlock(anime)
+                                Text(facts(anime), color = MutedColor, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold)
+                                TagRows(anime, compact = true)
+                                Text(anime.synopsis.ifBlank { "Synopsis unavailable." }, color = Color(0xFFD0DBE4),
+                                    modifier = Modifier.padding(vertical = if (short) 3.dp else 6.dp), fontSize = 14.sp, lineHeight = 21.sp,
+                                    maxLines = lines, overflow = TextOverflow.Ellipsis)
+                                OutlinedButton(onClick = { onDetails(anime, "Synopsis") }, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+                                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFF112733)),
+                                    shape = RoundedCornerShape(8.dp), border = BorderStroke(1.dp, Color(0xFF526F80))) {
+                                    WebsiteIcon(R.drawable.ic_info, null, AccentColor, 18)
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("More details", fontSize = 13.sp, color = AccentColor, fontWeight = FontWeight.Bold)
+                                    Spacer(Modifier.width(6.dp))
+                                    WebsiteIcon(R.drawable.ic_chevron, null, AccentColor, 16)
+                                }
+                                val seenEnabled = !state.busy && anime.status != "not_yet_aired"
+                                Text("Seen it", color = MutedColor, fontSize = 11.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    ReactionButton(Reaction.Good, seenEnabled, Modifier.weight(1f)) { onReact(anime.id, Reaction.Good) }
+                                    ReactionButton(Reaction.Bad, seenEnabled, Modifier.weight(1f)) { onReact(anime.id, Reaction.Bad) }
+                                }
+                                Text("Not seen it", color = MutedColor, fontSize = 11.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    ReactionButton(Reaction.Watch, !state.busy, Modifier.weight(1f)) { onReact(anime.id, Reaction.Watch) }
+                                    ReactionButton(Reaction.Nope, !state.busy, Modifier.weight(1f)) { onReact(anime.id, Reaction.Nope) }
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    SecondaryButton("Undo", R.drawable.ic_undo, state.canUndo && !state.busy, Modifier.weight(1f), onUndo)
+                                    SecondaryButton("Skip", R.drawable.ic_skip, !state.busy, Modifier.weight(1f)) { onSkip(anime.id) }
                                 }
                             }
-                            Text(anime.synopsis.ifBlank { "Synopsis unavailable." }, color = Color(0xFFD0DBE4),
-                                fontSize = 14.sp, lineHeight = 20.sp, maxLines = 4, overflow = TextOverflow.Ellipsis)
-                            OutlinedButton(onClick = { onDetails(anime) }, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
-                                shape = RoundedCornerShape(8.dp), border = BorderStroke(1.dp, Color(0xFF526F80))) {
-                                WebsiteIcon(R.drawable.ic_info, null, AccentColor, 18)
-                                Spacer(Modifier.width(6.dp))
-                                Text("More details", color = AccentColor, fontWeight = FontWeight.SemiBold)
-                                Spacer(Modifier.width(6.dp))
-                                WebsiteIcon(R.drawable.ic_chevron, null, AccentColor, 16)
-                            }
-                            val seenEnabled = !state.busy && anime.status != "not_yet_aired"
-                            Text("Seen it", color = MutedColor, fontSize = 12.sp, lineHeight = 16.sp)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                ReactionButton(Reaction.Good, seenEnabled, Modifier.weight(1f)) { onReact(anime.id, Reaction.Good) }
-                                ReactionButton(Reaction.Bad, seenEnabled, Modifier.weight(1f)) { onReact(anime.id, Reaction.Bad) }
-                            }
-                            Text("Not seen it", color = MutedColor, fontSize = 12.sp, lineHeight = 16.sp)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                ReactionButton(Reaction.Watch, !state.busy, Modifier.weight(1f)) { onReact(anime.id, Reaction.Watch) }
-                                ReactionButton(Reaction.Nope, !state.busy, Modifier.weight(1f)) { onReact(anime.id, Reaction.Nope) }
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                SecondaryButton("Undo", R.drawable.ic_undo, state.canUndo && !state.busy, Modifier.weight(1f), onUndo)
-                                SecondaryButton("Skip", R.drawable.ic_skip, !state.busy, Modifier.weight(1f)) { onSkip(anime.id) }
-                            }
                         }
                     }
                 }
             }
-        }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(state.message.orEmpty(), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (anime == null) TextButton(onClick = onUndo, enabled = state.canUndo && !state.busy) { Text("Undo") }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(state.message.orEmpty(), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (anime == null) TextButton(onClick = onUndo, enabled = state.canUndo && !state.busy) { Text("Undo") }
+            }
         }
     }
 }
 
 @Composable
-private fun Poster(anime: AnimeSummary, enabled: Boolean, onReact: (Reaction) -> Unit) {
+private fun Poster(anime: AnimeSummary, enabled: Boolean, swiping: Boolean, short: Boolean, onPlay: () -> Unit, onReact: (Reaction) -> Unit) {
     var drag by remember { mutableStateOf(Offset.Zero) }
     var stamp by remember { mutableStateOf<Reaction?>(null) }
     val latestReact by rememberUpdatedState(onReact)
@@ -288,14 +335,17 @@ private fun Poster(anime: AnimeSummary, enabled: Boolean, onReact: (Reaction) ->
         listOf(Color(0xFF31575D), Color(0xFF73A8A3)),
     )
     Box(
-        Modifier.height(145.dp).aspectRatio(anime.coverRatio)
+        Modifier.height(if (short) 100.dp else 150.dp).fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(Color(0xFF415864), Color(0xFF132935))))
             .then(if (anime.image == null) Modifier.background(Brush.verticalGradient(colors[(anime.id % colors.size).toInt()])) else Modifier)
             .testTag("poster")
-            .pointerInput(anime.id, enabled) {
-                if (!enabled) return@pointerInput
+            .then(if (BuildCatalog.isFixture) Modifier else Modifier.clickable(enabled = enabled,
+                role = Role.Button, onClickLabel = "Show trailers", onClick = onPlay))
+            .pointerInput(anime.id, enabled, swiping) {
+                if (!enabled || !swiping) return@pointerInput
                 val threshold = 72.dp.toPx()
                 awaitEachGesture {
-                    val down = awaitFirstDown()
+                    val down = awaitFirstDown(requireUnconsumed = false)
                     var cancelled = false
                     drag = Offset.Zero
                     stamp = null
@@ -325,6 +375,12 @@ private fun Poster(anime: AnimeSummary, enabled: Boolean, onReact: (Reaction) ->
             contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
         else Text(anime.title, modifier = Modifier.padding(12.dp), color = Color.White,
             style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold)
+        if (!BuildCatalog.isFixture && stamp == null) {
+            Box(Modifier.size(54.dp).clip(RoundedCornerShape(50)).background(Color(0xB30A1621))
+                .border(1.dp, Color(0x88CAE4F1), RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+                WebsiteIcon(R.drawable.ic_play, null, Color.White, 26)
+            }
+        }
         stamp?.let {
             Surface(color = Color(0xEB0C161F), shape = RoundedCornerShape(8.dp)) {
                 Text(it.label, color = Color.White, modifier = Modifier.padding(8.dp), fontWeight = FontWeight.Bold)
@@ -359,30 +415,31 @@ private fun ReactionButton(reaction: Reaction, enabled: Boolean, modifier: Modif
 @Composable
 private fun SecondaryButton(label: String, icon: Int, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     OutlinedButton(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = 42.dp),
-        shape = RoundedCornerShape(8.dp), border = BorderStroke(1.dp, LineColor)) {
+        shape = RoundedCornerShape(8.dp), border = BorderStroke(1.dp, LineColor),
+        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 5.dp),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFF152632), contentColor = Color(0xFFEFF4F8))) {
         WebsiteIcon(icon, null, LocalContentColor.current, 18)
         Spacer(Modifier.width(6.dp))
-        Text(label)
+        Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
 @Composable
-private fun WebsiteIcon(id: Int, description: String?, tint: Color, size: Int) {
+internal fun WebsiteIcon(id: Int, description: String?, tint: Color, size: Int) {
     Icon(painterResource(id), description, modifier = Modifier.size(size.dp), tint = tint)
 }
 
-private fun facts(anime: AnimeSummary): String =
+internal fun facts(anime: AnimeSummary): String =
     listOfNotNull(anime.year.takeIf { it > 0 }?.toString(), anime.format.takeIf { it.isNotBlank() },
         anime.episodes.takeIf { it > 0 }?.let { "$it episodes" }).joinToString(" · ")
 
 @Composable
-private fun WatchlistScreen(state: ShuffleState, onUndo: () -> Unit, onDetails: (AnimeSummary) -> Unit,
+private fun WatchlistScreen(state: ShuffleState, onUndo: () -> Unit, onDetails: (AnimeSummary, String) -> Unit,
                             onImport: (List<ImportedTitle>) -> Unit) {
     val rows = state.watchlist
-    val titles = state.titles
     val ready = state.ready
     val undoEnabled = state.canUndo && !state.busy
-    var transferOpen by remember { mutableStateOf(false) }
+    var transferOpen by rememberSaveable { mutableStateOf(false) }
     var pendingImport by remember { mutableStateOf<List<ImportedTitle>?>(null) }
     var transferMessage by remember { mutableStateOf<String?>(null) }
     var fileBusy by remember { mutableStateOf(false) }
@@ -423,57 +480,139 @@ private fun WatchlistScreen(state: ShuffleState, onUndo: () -> Unit, onDetails: 
             }
         }
     }
+    var search by rememberSaveable { mutableStateOf("") }
+    var order by rememberSaveable { mutableStateOf("Recently saved") }
+    var format by rememberSaveable { mutableStateOf("") }
+    var sorting by remember { mutableStateOf(false) }
+    var filtering by remember { mutableStateOf(false) }
+    val catalog = remember(state.titles) { state.titles.associateBy { it.id } }
+    val titles = remember(rows, catalog) {
+        rows.map { row -> catalog[row.animeId] ?: AnimeSummary(row.animeId, row.title, row.format, row.episodes, row.status, "", .72f) }
+    }
+    val visible = remember(titles, search, order, format) { savedTitles(titles, search, order, format) }
+    val border = BorderStroke(1.dp, Color(0xFF466474))
+    val shape = RoundedCornerShape(8.dp)
+    val buttonColors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFF152630), contentColor = Color(0xFFEFF4F8))
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(12.dp),
+        modifier = Modifier.fillMaxSize().imePadding(),
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Text("Watchlist", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-            Text(if (ready) "${rows.size} saved on this device" else "Opening local storage…",
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (undoEnabled) TextButton(onClick = onUndo) { Text("Undo last choice") }
-            if (!BuildCatalog.isFixture && ready) {
-                TextButton(onClick = { transferOpen = !transferOpen }) {
-                    Text(if (transferOpen) "Hide import / export" else "Import / export")
-                }
-                if (transferOpen) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Move saved titles between the website and Android with an Anime Shuffle JSON backup.", color = MutedColor, fontSize = 13.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { importFile.launch(arrayOf("*/*")) },
-                            enabled = !fileBusy && !state.busy) { Text("Import") }
-                        OutlinedButton(onClick = { exportFile.launch("anime-shuffle-watchlist.json") },
-                            enabled = !fileBusy && !state.busy && rows.isNotEmpty()) { Text("Export") }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Watchlist", fontSize = 24.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold)
+                Text(if (ready) "Your saved anime on this device." else "Opening local storage…",
+                    fontSize = 13.sp, lineHeight = 18.sp, color = MutedColor)
+                Text("Search your watchlist", Modifier.padding(top = 6.dp), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = MutedColor)
+                BasicTextField(value = search, onValueChange = { search = it }, singleLine = true,
+                    cursorBrush = SolidColor(AccentColor), textStyle = TextStyle(color = Color.White, fontSize = 15.sp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).background(Color(0xFF112735), shape)
+                        .border(1.dp, Color(0xFF76BCE4), shape).padding(horizontal = 12.dp).testTag("search"),
+                    decorationBox = { field ->
+                        Box(contentAlignment = Alignment.CenterStart) {
+                            if (search.isEmpty()) Text("Search all saved anime by title…", fontSize = 15.sp, color = Color(0xFF95A7B5))
+                            field()
+                        }
+                    })
+                Text("Sort by", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = MutedColor)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(Modifier.weight(1f)) {
+                        OutlinedButton(onClick = { sorting = true }, shape = shape, border = border, colors = buttonColors,
+                            modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)) {
+                            Text(order, Modifier.weight(1f), fontSize = 14.sp)
+                            Icon(painterResource(R.drawable.ic_chevron), null, Modifier.size(16.dp).rotate(90f))
+                        }
+                        DropdownMenu(expanded = sorting, onDismissRequest = { sorting = false }) {
+                            listOf("Recently saved", "Title A–Z", "Fewest episodes").forEach { name ->
+                                DropdownMenuItem(text = { Text(name) }, onClick = { order = name; sorting = false })
+                            }
+                        }
                     }
-                    transferMessage?.let { Text(it, color = AccentColor) }
-                    state.message?.let { Text(it, color = MutedColor) }
+                    Box {
+                        OutlinedButton(onClick = { filtering = true }, shape = shape, border = border, colors = buttonColors,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)) {
+                            WebsiteIcon(R.drawable.ic_filter, null, AccentColor, 19)
+                            Text(if (format.isBlank()) "Filters" else format, Modifier.padding(start = 6.dp), fontSize = 13.sp)
+                        }
+                        DropdownMenu(expanded = filtering, onDismissRequest = { filtering = false }) {
+                            (listOf("") + titles.map { it.format }.filter(String::isNotBlank).distinct().sorted()).forEach { name ->
+                                DropdownMenuItem(text = { Text(name.ifBlank { "All formats" }) }, onClick = { format = name; filtering = false })
+                            }
+                        }
+                    }
                 }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    if (undoEnabled) TextButton(onClick = onUndo) { Text("Undo", fontSize = 13.sp) }
+                    Spacer(Modifier.weight(1f))
+                    if (!BuildCatalog.isFixture && ready) {
+                        OutlinedButton(onClick = { transferOpen = !transferOpen }, shape = shape, border = border) {
+                            Text("Import / export", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Icon(painterResource(R.drawable.ic_chevron), null, Modifier.size(16.dp).rotate(if (transferOpen) 180f else 0f))
+                        }
+                    }
+                }
+                if (transferOpen) Surface(shape = shape, color = PanelColor, border = border) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("Save a copy", fontWeight = FontWeight.Bold)
+                        Text("Export every saved title as JSON, including titles hidden by filters.", fontSize = 13.sp, color = MutedColor)
+                        OutlinedButton(onClick = { exportFile.launch("anime-shuffle-watchlist.json") },
+                            shape = shape, border = border, colors = buttonColors, modifier = Modifier.fillMaxWidth(),
+                            enabled = !fileBusy && !state.busy && rows.isNotEmpty()) { Text("Export watchlist") }
+                        HorizontalDivider(color = LineColor)
+                        Text("Restore a saved list", fontWeight = FontWeight.Bold)
+                        Text("Choose an Anime Shuffle JSON backup up to 5 MB. Review new titles before adding them.", fontSize = 13.sp, color = MutedColor)
+                        OutlinedButton(onClick = { importFile.launch(arrayOf("*/*")) },
+                            shape = shape, border = border, colors = buttonColors, modifier = Modifier.fillMaxWidth(),
+                            enabled = !fileBusy && !state.busy) { Text("Import watchlist") }
+                        transferMessage?.let { Text(it, color = AccentColor) }
+                        state.message?.takeIf { it.startsWith("Imported") || it.startsWith("Could not") }?.let { Text(it, color = MutedColor) }
+                    }
+                }
+                Text("${visible.size} of ${rows.size} saved titles", color = MutedColor, fontSize = 12.sp)
+                if (ready && rows.isEmpty()) Text("Save a title in Discover to see it here.")
+                else if (visible.isEmpty()) TextButton(onClick = { search = ""; format = "" }) { Text("No matches · Clear search and filters") }
             }
-            if (ready && rows.isEmpty()) Text("Save a title in Discover to see it here.", Modifier.padding(top = 16.dp))
         }
-        items(rows, key = { it.animeId }) { row ->
-            val anime = titles.firstOrNull { it.id == row.animeId } ?: AnimeSummary(row.animeId, row.title, row.format, row.episodes, row.status, "", .72f)
+        items(visible, key = { it.id }) { anime ->
             Card(colors = CardDefaults.cardColors(containerColor = PanelColor), shape = RoundedCornerShape(12.dp),
                 border = BorderStroke(1.dp, LineColor)) {
-                Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (anime.image != null) AsyncImage(model = anime.image, contentDescription = null,
-                        modifier = Modifier.width(76.dp).aspectRatio(.72f), contentScale = ContentScale.Fit)
-                    else Box(Modifier.width(76.dp).aspectRatio(.72f).clip(RoundedCornerShape(6.dp))
-                        .background(Color(0xFF304A58)), contentAlignment = Alignment.Center) {
-                        WebsiteIcon(R.drawable.ic_bookmark, null, AccentColor, 24)
+                Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Box(Modifier.width(86.dp).aspectRatio(.68f).clip(RoundedCornerShape(5.dp))
+                            .background(LineColor).clickable { onDetails(anime, if (anime.image != null) "Trailers" else "Synopsis") },
+                            contentAlignment = Alignment.Center) {
+                            if (anime.image != null) {
+                                AsyncImage(model = anime.image, contentDescription = anime.title, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                Box(Modifier.size(36.dp).background(Color(0xB3091724), RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+                                    WebsiteIcon(R.drawable.ic_play, "Show trailers", Color.White, 17)
+                                }
+                            } else WebsiteIcon(R.drawable.ic_bookmark, "Details", AccentColor, 24)
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            TitleBlock(anime, small = true)
+                            Text(facts(anime), color = MutedColor, fontSize = 12.sp, lineHeight = 16.sp)
+                            val minutes = anime.minutes.toLong() * anime.episodes
+                            if (minutes > 0) Text("~${minutes / 60}h ${minutes % 60}m total", color = MutedColor, fontSize = 12.sp, lineHeight = 16.sp)
+                            if (anime.genres.isNotBlank()) Text(anime.genres.split(" · ").take(3).joinToString(" · "),
+                                color = MutedColor, fontSize = 12.sp, lineHeight = 16.sp)
+                        }
                     }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(row.title, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                        Text(facts(anime), color = MutedColor, fontSize = 12.sp)
-                        Text("Would watch", color = AccentColor, fontSize = 12.sp)
-                        OutlinedButton(onClick = { onDetails(anime) }, shape = RoundedCornerShape(8.dp)) {
-                            Text("More details", fontSize = 12.sp)
+                    HorizontalDivider(color = LineColor)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Would watch", modifier = Modifier.background(Color(0xFF203948), RoundedCornerShape(4.dp))
+                            .padding(horizontal = 6.dp, vertical = 3.dp), color = AccentColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.weight(1f))
+                        OutlinedButton(onClick = { onDetails(anime, "Synopsis") }, shape = shape, border = border, colors = buttonColors,
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)) {
+                            Text("More details", fontSize = 12.sp, color = AccentColor)
+                            WebsiteIcon(R.drawable.ic_chevron, null, AccentColor, 16)
                         }
                     }
                 }
             }
         }
     }
+
     pendingImport?.let { entries ->
         val known = state.reactions.map { it.animeId }.toSet()
         val fresh = entries.distinctBy { it.id }.filter { it.id !in known }
