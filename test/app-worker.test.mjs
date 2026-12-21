@@ -3,14 +3,14 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
-async function worker() {
+async function worker(offlineResponse = () => new Response("offline")) {
   const handlers = {},
     saved = [],
     deleted = [];
   let network = async () => new Response("live");
   const cache = {
     add: async (request) => saved.push(request.url),
-    match: async () => new Response("offline"),
+    match: async () => offlineResponse(),
   };
   const origin = "https://animeshuffle.com";
   vm.runInNewContext(await readFile("public/sw.js", "utf8"), {
@@ -85,6 +85,22 @@ test("network errors show offline screen; server errors and redirects remain unt
     throw Error("offline");
   });
   assert.equal(await (await sw.request("/")).text(), "offline");
+});
+test("offline navigation can serve a fallback cached after an asset redirect", async () => {
+  const sw = await worker(() => {
+    const fallback = new Response("offline", {
+      headers: { "Content-Type": "text/html" },
+    });
+    Object.defineProperty(fallback, "redirected", { value: true });
+    return fallback;
+  });
+  sw.network(async () => {
+    throw Error("offline");
+  });
+  const response = await sw.request("/");
+  assert.equal(response.redirected, false);
+  assert.equal(response.headers.get("Content-Type"), "text/html");
+  assert.equal(await response.text(), "offline");
 });
 test("auth, account reads/writes, callbacks, admin, third parties and bundles bypass the worker", async () => {
   const sw = await worker();

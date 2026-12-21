@@ -44,6 +44,15 @@ self.addEventListener("fetch", (event) => {
         const offline = await (
           await caches.open(OFFLINE_CACHE)
         ).match(OFFLINE_PAGE);
+        // Cloudflare redirects /offline.html to /offline. Chrome rejects a
+        // redirected cache response for this navigation, which uses manual redirects.
+        if (offline?.redirected) {
+          return new Response(offline.body, {
+            status: offline.status,
+            statusText: offline.statusText,
+            headers: offline.headers,
+          });
+        }
         return (
           offline ||
           new Response("Connect to the internet and reopen Anime Shuffle.", {

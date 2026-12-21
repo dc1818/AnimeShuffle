@@ -1,0 +1,4103 @@
+{
+  "schema": 1,
+  "source": "0ffef22ba73af9a56bfb5563c49551dc001213ce",
+  "pool": [
+    {
+      "id": 1,
+      "title": "Sample 1",
+      "genres": [
+        "Action",
+        "Sci-Fi"
+      ],
+      "year": 2006,
+      "studios": [
+        "Studio 1"
+      ],
+      "synopsis": "Rivals build a team to reach the final match.",
+      "episodes": 26,
+      "duration": 24,
+      "format": "tv",
+      "members": 17000,
+      "score": 6.25,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 2,
+      "title": "Sample 2",
+      "genres": [
+        "Comedy"
+      ],
+      "year": 2007,
+      "studios": [
+        "Studio 2"
+      ],
+      "synopsis": "Friends unravel a mystery on an island.",
+      "episodes": 49,
+      "duration": 24,
+      "format": "tv",
+      "members": 34000,
+      "score": 6.5,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 3,
+      "title": "Sample 3",
+      "genres": [
+        "Fantasy",
+        "Adventure"
+      ],
+      "year": 2008,
+      "studios": [
+        "Studio 0"
+      ],
+      "synopsis": "Rivals build a team to reach the final match.",
+      "episodes": 84,
+      "duration": 24,
+      "format": "tv",
+      "members": 51000,
+      "score": 6.75,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 4,
+      "title": "Sample 4",
+      "genres": [
+        "Drama"
+      ],
+      "year": 2009,
+      "studios": [
+        "Studio 1"
+      ],
+      "synopsis": "Friends unravel a mystery on an island.",
+      "episodes": 12,
+      "duration": 24,
+      "format": "tv",
+      "members": 68000,
+      "score": 7,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 5,
+      "title": "Sample 5",
+      "genres": [
+        "Action",
+        "Sci-Fi"
+      ],
+      "year": 2010,
+      "studios": [
+        "Studio 2"
+      ],
+      "synopsis": "Rivals build a team to reach the final match.",
+      "episodes": 26,
+      "duration": 24,
+      "format": "tv",
+      "members": 85000,
+      "score": 7.25,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 6,
+      "title": "Sample 6",
+      "genres": [
+        "Comedy"
+      ],
+      "year": 2011,
+      "studios": [
+        "Studio 0"
+      ],
+      "synopsis": "Friends unravel a mystery on an island.",
+      "episodes": 49,
+      "duration": 24,
+      "format": "tv",
+      "members": 102000,
+      "score": 7.5,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 7,
+      "title": "Sample 7",
+      "genres": [
+        "Fantasy",
+        "Adventure"
+      ],
+      "year": 2012,
+      "studios": [
+        "Studio 1"
+      ],
+      "synopsis": "Rivals build a team to reach the final match.",
+      "episodes": 84,
+      "duration": 24,
+      "format": "tv",
+      "members": 119000,
+      "score": 7.75,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 8,
+      "title": "Sample 8",
+      "genres": [
+        "Drama"
+      ],
+      "year": 2013,
+      "studios": [
+        "Studio 2"
+      ],
+      "synopsis": "Friends unravel a mystery on an island.",
+      "episodes": 12,
+      "duration": 24,
+      "format": "tv",
+      "members": 136000,
+      "score": 8,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 9,
+      "title": "Sample 9",
+      "genres": [
+        "Action",
+        "Sci-Fi"
+      ],
+      "year": 2014,
+      "studios": [
+        "Studio 0"
+      ],
+      "synopsis": "Rivals build a team to reach the final match.",
+      "episodes": 26,
+      "duration": 24,
+      "format": "tv",
+      "members": 153000,
+      "score": 6,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 10,
+      "title": "Sample 10",
+      "genres": [
+        "Comedy"
+      ],
+      "year": 2015,
+      "studios": [
+        "Studio 1"
+      ],
+      "synopsis": "Friends unravel a mystery on an island.",
+      "episodes": 49,
+      "duration": 24,
+      "format": "tv",
+      "members": 170000,
+      "score": 6.25,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 11,
+      "title": "Sample 11",
+      "genres": [
+        "Fantasy",
+        "Adventure"
+      ],
+      "year": 2016,
+      "studios": [
+        "Studio 2"
+      ],
+      "synopsis": "Rivals build a team to reach the final match.",
+      "episodes": 84,
+      "duration": 24,
+      "format": "tv",
+      "members": 187000,
+      "score": 6.5,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 12,
+      "title": "Sample 12",
+      "genres": [
+        "Drama"
+      ],
+      "year": 2017,
+      "studios": [
+        "Studio 0"
+      ],
+      "synopsis": "Friends unravel a mystery on an island.",
+      "episodes": 12,
+      "duration": 24,
+      "format": "tv",
+      "members": 204000,
+      "score": 6.75,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 13,
+      "title": "Sample 13",
+      "genres": [
+        "Action",
+        "Sci-Fi"
+      ],
+      "year": 2018,
+      "studios": [
+        "Studio 1"
+      ],
+      "synopsis": "Rivals build a team to reach the final match.",
+      "episodes": 26,
+      "duration": 24,
+      "format": "tv",
+      "members": 221000,
+      "score": 7,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 14,
+      "title": "Sample 14",
+      "genres": [
+        "Comedy"
+      ],
+      "year": 2019,
+      "studios": [
+        "Studio 2"
+      ],
+      "synopsis": "Friends unravel a mystery on an island.",
+      "episodes": 49,
+      "duration": 24,
+      "format": "tv",
+      "members": 238000,
+      "score": 7.25,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 15,
+      "title": "Sample 15",
+      "genres": [
+        "Fantasy",
+        "Adventure"
+      ],
+      "year": 2020,
+      "studios": [
+        "Studio 0"
+      ],
+      "synopsis": "Rivals build a team to reach the final match.",
+      "episodes": 84,
+      "duration": 24,
+      "format": "tv",
+      "members": 255000,
+      "score": 7.5,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 16,
+      "title": "Sample 16",
+      "genres": [
+        "Drama"
+      ],
+      "year": 2021,
+      "studios": [
+        "Studio 1"
+      ],
+      "synopsis": "Friends unravel a mystery on an island.",
+      "episodes": 12,
+      "duration": 24,
+      "format": "tv",
+      "members": 272000,
+      "score": 7.75,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 17,
+      "title": "Sample 17",
+      "genres": [
+        "Action",
+        "Sci-Fi"
+      ],
+      "year": 2022,
+      "studios": [
+        "Studio 2"
+      ],
+      "synopsis": "Rivals build a team to reach the final match.",
+      "episodes": 26,
+      "duration": 24,
+      "format": "tv",
+      "members": 289000,
+      "score": 8,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 18,
+      "title": "Sample 18",
+      "genres": [
+        "Comedy"
+      ],
+      "year": 2023,
+      "studios": [
+        "Studio 0"
+      ],
+      "synopsis": "Friends unravel a mystery on an island.",
+      "episodes": 49,
+      "duration": 24,
+      "format": "tv",
+      "members": 306000,
+      "score": 6,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 19,
+      "title": "Sample 19",
+      "genres": [
+        "Fantasy",
+        "Adventure"
+      ],
+      "year": 2024,
+      "studios": [
+        "Studio 1"
+      ],
+      "synopsis": "Rivals build a team to reach the final match.",
+      "episodes": 84,
+      "duration": 24,
+      "format": "tv",
+      "members": 323000,
+      "score": 6.25,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 20,
+      "title": "Sample 20",
+      "genres": [
+        "Drama"
+      ],
+      "year": 2005,
+      "studios": [
+        "Studio 2"
+      ],
+      "synopsis": "Friends unravel a mystery on an island.",
+      "episodes": 12,
+      "duration": 24,
+      "format": "tv",
+      "members": 340000,
+      "score": 6.5,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 21,
+      "title": "Sample 21",
+      "genres": [
+        "Action",
+        "Sci-Fi"
+      ],
+      "year": 2006,
+      "studios": [
+        "Studio 0"
+      ],
+      "synopsis": "Rivals build a team to reach the final match.",
+      "episodes": 26,
+      "duration": 24,
+      "format": "tv",
+      "members": 357000,
+      "score": 6.75,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 22,
+      "title": "Sample 22",
+      "genres": [
+        "Comedy"
+      ],
+      "year": 2007,
+      "studios": [
+        "Studio 1"
+      ],
+      "synopsis": "Friends unravel a mystery on an island.",
+      "episodes": 49,
+      "duration": 24,
+      "format": "tv",
+      "members": 374000,
+      "score": 7,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 23,
+      "title": "Sample 23",
+      "genres": [
+        "Fantasy",
+        "Adventure"
+      ],
+      "year": 2008,
+      "studios": [
+        "Studio 2"
+      ],
+      "synopsis": "Rivals build a team to reach the final match.",
+      "episodes": 84,
+      "duration": 24,
+      "format": "tv",
+      "members": 391000,
+      "score": 7.25,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 24,
+      "title": "Sample 24",
+      "genres": [
+        "Drama"
+      ],
+      "year": 2009,
+      "studios": [
+        "Studio 0"
+      ],
+      "synopsis": "Friends unravel a mystery on an island.",
+      "episodes": 12,
+      "duration": 24,
+      "format": "tv",
+      "members": 408000,
+      "score": 7.5,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 25,
+      "title": "Sample 25",
+      "genres": [
+        "Action",
+        "Sci-Fi"
+      ],
+      "year": 2010,
+      "studios": [
+        "Studio 1"
+      ],
+      "synopsis": "Rivals build a team to reach the final match.",
+      "episodes": 26,
+      "duration": 24,
+      "format": "tv",
+      "members": 425000,
+      "score": 7.75,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 26,
+      "title": "Sample 26",
+      "genres": [
+        "Comedy"
+      ],
+      "year": 2011,
+      "studios": [
+        "Studio 2"
+      ],
+      "synopsis": "Friends unravel a mystery on an island.",
+      "episodes": 49,
+      "duration": 24,
+      "format": "tv",
+      "members": 442000,
+      "score": 8,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 27,
+      "title": "Sample 27",
+      "genres": [
+        "Fantasy",
+        "Adventure"
+      ],
+      "year": 2012,
+      "studios": [
+        "Studio 0"
+      ],
+      "synopsis": "Rivals build a team to reach the final match.",
+      "episodes": 84,
+      "duration": 24,
+      "format": "tv",
+      "members": 459000,
+      "score": 6,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 28,
+      "title": "Sample 28",
+      "genres": [
+        "Drama"
+      ],
+      "year": 2013,
+      "studios": [
+        "Studio 1"
+      ],
+      "synopsis": "Friends unravel a mystery on an island.",
+      "episodes": 12,
+      "duration": 24,
+      "format": "tv",
+      "members": 476000,
+      "score": 6.25,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 29,
+      "title": "Sample 29",
+      "genres": [
+        "Action",
+        "Sci-Fi"
+      ],
+      "year": 2014,
+      "studios": [
+        "Studio 2"
+      ],
+      "synopsis": "Rivals build a team to reach the final match.",
+      "episodes": 26,
+      "duration": 24,
+      "format": "tv",
+      "members": 493000,
+      "score": 6.5,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 30,
+      "title": "Sample 30",
+      "genres": [
+        "Comedy"
+      ],
+      "year": 2015,
+      "studios": [
+        "Studio 0"
+      ],
+      "synopsis": "Friends unravel a mystery on an island.",
+      "episodes": 49,
+      "duration": 24,
+      "format": "tv",
+      "members": 510000,
+      "score": 6.75,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 31,
+      "title": "Sample 31",
+      "genres": [
+        "Fantasy",
+        "Adventure"
+      ],
+      "year": 2016,
+      "studios": [
+        "Studio 1"
+      ],
+      "synopsis": "Rivals build a team to reach the final match.",
+      "episodes": 84,
+      "duration": 24,
+      "format": "tv",
+      "members": 527000,
+      "score": 7,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [
+        99
+      ],
+      "recommendations": []
+    },
+    {
+      "id": 32,
+      "title": "Sample 32",
+      "genres": [
+        "Drama"
+      ],
+      "year": 2017,
+      "studios": [
+        "Studio 2"
+      ],
+      "synopsis": "Friends unravel a mystery on an island.",
+      "episodes": 12,
+      "duration": 24,
+      "format": "tv",
+      "members": 544000,
+      "score": 7.25,
+      "nsfw": "black",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 33,
+      "title": "Sample 33",
+      "genres": [
+        "Action",
+        "Sci-Fi"
+      ],
+      "year": 2018,
+      "studios": [
+        "Studio 0"
+      ],
+      "synopsis": "Rivals build a team to reach the final match.",
+      "episodes": 26,
+      "duration": 24,
+      "format": "tv",
+      "members": 561000,
+      "score": 7.5,
+      "nsfw": "white",
+      "status": "not_yet_aired",
+      "prequels": [],
+      "recommendations": []
+    },
+    {
+      "id": 34,
+      "title": "Sample 34",
+      "genres": [
+        "Comedy"
+      ],
+      "year": 2019,
+      "studios": [
+        "Studio 1"
+      ],
+      "synopsis": "Friends unravel a mystery on an island.",
+      "episodes": 1,
+      "duration": 92,
+      "format": "movie",
+      "members": 578000,
+      "score": 7.75,
+      "nsfw": "white",
+      "status": "finished_airing",
+      "prequels": [],
+      "recommendations": []
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "cold",
+      "reactions": {},
+      "list": [],
+      "preferences": {},
+      "skipped": [],
+      "draw": 0.85,
+      "randomDraws": [
+        0.85,
+        0.23267326732673269,
+        0.599009900990099,
+        0.9653465346534653,
+        0.3316831683168317,
+        0.698019801980198,
+        0.06435643564356436,
+        0.4306930693069307,
+        0.7970297029702971,
+        0.16336633663366337,
+        0.5297029702970297,
+        0.8960396039603961,
+        0.2623762376237624,
+        0.6287128712871287,
+        0.995049504950495,
+        0.3613861386138614,
+        0.7277227722772277,
+        0.09405940594059406,
+        0.4603960396039604,
+        0.8267326732673267,
+        0.19306930693069307,
+        0.5594059405940595,
+        0.9257425742574258,
+        0.29207920792079206,
+        0.6584158415841584,
+        0.024752475247524754,
+        0.3910891089108911,
+        0.7574257425742574,
+        0.12376237623762376,
+        0.4900990099009901,
+        0.8564356435643564,
+        0.22277227722772278,
+        0.5891089108910891
+      ],
+      "expected": {
+        "normalizedPreferences": {
+          "comparisons": [],
+          "scoreMin": null,
+          "scoreMax": null,
+          "includeNonCanonMovies": false,
+          "includeNsfw": false,
+          "favoriteGenres": [],
+          "preferredNodes": [],
+          "restrictNodes": false,
+          "requiredCategories": [],
+          "requiredThemes": [],
+          "restrictGenres": false,
+          "favoriteAnime": [],
+          "formats": [],
+          "lengths": [],
+          "finishedOnly": false,
+          "includeUnknown": true,
+          "childrenTitles": "hide"
+        },
+        "eligibleIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          33,
+          34
+        ],
+        "discover": [
+          {
+            "id": 14,
+            "label": "Getting to know your taste"
+          },
+          {
+            "id": 3,
+            "label": "Getting to know your taste"
+          },
+          {
+            "id": 22,
+            "label": "Getting to know your taste"
+          },
+          {
+            "id": 11,
+            "label": "Getting to know your taste"
+          },
+          {
+            "id": 30,
+            "label": "Getting to know your taste"
+          },
+          {
+            "id": 19,
+            "label": "Getting to know your taste"
+          }
+        ],
+        "ranked": [
+          {
+            "id": 1,
+            "score": 0,
+            "tier": 1
+          },
+          {
+            "id": 2,
+            "score": 0,
+            "tier": 2
+          },
+          {
+            "id": 3,
+            "score": 0,
+            "tier": 3
+          },
+          {
+            "id": 4,
+            "score": 0,
+            "tier": 4
+          },
+          {
+            "id": 5,
+            "score": 0,
+            "tier": 5
+          },
+          {
+            "id": 6,
+            "score": 0,
+            "tier": 6
+          },
+          {
+            "id": 7,
+            "score": 0,
+            "tier": 7
+          },
+          {
+            "id": 8,
+            "score": 0,
+            "tier": 8
+          },
+          {
+            "id": 9,
+            "score": 0,
+            "tier": 9
+          },
+          {
+            "id": 10,
+            "score": 0,
+            "tier": 10
+          },
+          {
+            "id": 11,
+            "score": 0,
+            "tier": 11
+          },
+          {
+            "id": 12,
+            "score": 0,
+            "tier": 12
+          },
+          {
+            "id": 13,
+            "score": 0,
+            "tier": 13
+          },
+          {
+            "id": 14,
+            "score": 0,
+            "tier": 14
+          },
+          {
+            "id": 15,
+            "score": 0,
+            "tier": 15
+          },
+          {
+            "id": 16,
+            "score": 0,
+            "tier": 16
+          },
+          {
+            "id": 17,
+            "score": 0,
+            "tier": 17
+          },
+          {
+            "id": 18,
+            "score": 0,
+            "tier": 18
+          },
+          {
+            "id": 19,
+            "score": 0,
+            "tier": 19
+          },
+          {
+            "id": 20,
+            "score": 0,
+            "tier": 20
+          },
+          {
+            "id": 21,
+            "score": 0,
+            "tier": 21
+          },
+          {
+            "id": 22,
+            "score": 0,
+            "tier": 22
+          },
+          {
+            "id": 23,
+            "score": 0,
+            "tier": 23
+          },
+          {
+            "id": 24,
+            "score": 0,
+            "tier": 24
+          },
+          {
+            "id": 25,
+            "score": 0,
+            "tier": 25
+          }
+        ]
+      }
+    },
+    {
+      "name": "personalized",
+      "reactions": {
+        "1": {
+          "action": "good",
+          "anime": {
+            "id": 1,
+            "title": "Sample 1",
+            "genres": [
+              "Action",
+              "Sci-Fi"
+            ],
+            "year": 2006,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 26,
+            "duration": 24,
+            "format": "tv",
+            "members": 17000,
+            "score": 6.25,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947199000
+        },
+        "2": {
+          "action": "bad",
+          "anime": {
+            "id": 2,
+            "title": "Sample 2",
+            "genres": [
+              "Comedy"
+            ],
+            "year": 2007,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 49,
+            "duration": 24,
+            "format": "tv",
+            "members": 34000,
+            "score": 6.5,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947198000
+        },
+        "3": {
+          "action": "watch",
+          "anime": {
+            "id": 3,
+            "title": "Sample 3",
+            "genres": [
+              "Fantasy",
+              "Adventure"
+            ],
+            "year": 2008,
+            "studios": [
+              "Studio 0"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 84,
+            "duration": 24,
+            "format": "tv",
+            "members": 51000,
+            "score": 6.75,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947197000
+        },
+        "4": {
+          "action": "nope",
+          "anime": {
+            "id": 4,
+            "title": "Sample 4",
+            "genres": [
+              "Drama"
+            ],
+            "year": 2009,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 12,
+            "duration": 24,
+            "format": "tv",
+            "members": 68000,
+            "score": 7,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947196000
+        },
+        "5": {
+          "action": "good",
+          "anime": {
+            "id": 5,
+            "title": "Sample 5",
+            "genres": [
+              "Action",
+              "Sci-Fi"
+            ],
+            "year": 2010,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 26,
+            "duration": 24,
+            "format": "tv",
+            "members": 85000,
+            "score": 7.25,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947195000
+        },
+        "6": {
+          "action": "bad",
+          "anime": {
+            "id": 6,
+            "title": "Sample 6",
+            "genres": [
+              "Comedy"
+            ],
+            "year": 2011,
+            "studios": [
+              "Studio 0"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 49,
+            "duration": 24,
+            "format": "tv",
+            "members": 102000,
+            "score": 7.5,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947194000
+        },
+        "7": {
+          "action": "watch",
+          "anime": {
+            "id": 7,
+            "title": "Sample 7",
+            "genres": [
+              "Fantasy",
+              "Adventure"
+            ],
+            "year": 2012,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 84,
+            "duration": 24,
+            "format": "tv",
+            "members": 119000,
+            "score": 7.75,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947193000
+        },
+        "8": {
+          "action": "nope",
+          "anime": {
+            "id": 8,
+            "title": "Sample 8",
+            "genres": [
+              "Drama"
+            ],
+            "year": 2013,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 12,
+            "duration": 24,
+            "format": "tv",
+            "members": 136000,
+            "score": 8,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947192000
+        },
+        "108": {
+          "action": "good",
+          "anime": {
+            "id": 108,
+            "title": "Sample 108",
+            "genres": [
+              "Drama"
+            ],
+            "year": 2013,
+            "studios": [
+              "Studio 0"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 12,
+            "duration": 24,
+            "format": "tv",
+            "members": 1836000,
+            "score": 6,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947191000
+        },
+        "109": {
+          "action": "bad",
+          "anime": {
+            "id": 109,
+            "title": "Sample 109",
+            "genres": [
+              "Action",
+              "Sci-Fi"
+            ],
+            "year": 2014,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 26,
+            "duration": 24,
+            "format": "tv",
+            "members": 1853000,
+            "score": 6.25,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947190000
+        },
+        "110": {
+          "action": "watch",
+          "anime": {
+            "id": 110,
+            "title": "Sample 110",
+            "genres": [
+              "Comedy"
+            ],
+            "year": 2015,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 49,
+            "duration": 24,
+            "format": "tv",
+            "members": 1870000,
+            "score": 6.5,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947189000
+        },
+        "111": {
+          "action": "nope",
+          "anime": {
+            "id": 111,
+            "title": "Sample 111",
+            "genres": [
+              "Fantasy",
+              "Adventure"
+            ],
+            "year": 2016,
+            "studios": [
+              "Studio 0"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 84,
+            "duration": 24,
+            "format": "tv",
+            "members": 1887000,
+            "score": 6.75,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947188000
+        },
+        "112": {
+          "action": "good",
+          "anime": {
+            "id": 112,
+            "title": "Sample 112",
+            "genres": [
+              "Drama"
+            ],
+            "year": 2017,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 12,
+            "duration": 24,
+            "format": "tv",
+            "members": 1904000,
+            "score": 7,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947187000
+        },
+        "113": {
+          "action": "bad",
+          "anime": {
+            "id": 113,
+            "title": "Sample 113",
+            "genres": [
+              "Action",
+              "Sci-Fi"
+            ],
+            "year": 2018,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 26,
+            "duration": 24,
+            "format": "tv",
+            "members": 1921000,
+            "score": 7.25,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947186000
+        },
+        "114": {
+          "action": "watch",
+          "anime": {
+            "id": 114,
+            "title": "Sample 114",
+            "genres": [
+              "Comedy"
+            ],
+            "year": 2019,
+            "studios": [
+              "Studio 0"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 49,
+            "duration": 24,
+            "format": "tv",
+            "members": 1938000,
+            "score": 7.5,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947185000
+        },
+        "115": {
+          "action": "nope",
+          "anime": {
+            "id": 115,
+            "title": "Sample 115",
+            "genres": [
+              "Fantasy",
+              "Adventure"
+            ],
+            "year": 2020,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 84,
+            "duration": 24,
+            "format": "tv",
+            "members": 1955000,
+            "score": 7.75,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947184000
+        },
+        "116": {
+          "action": "good",
+          "anime": {
+            "id": 116,
+            "title": "Sample 116",
+            "genres": [
+              "Drama"
+            ],
+            "year": 2021,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 12,
+            "duration": 24,
+            "format": "tv",
+            "members": 1972000,
+            "score": 8,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947183000
+        },
+        "117": {
+          "action": "bad",
+          "anime": {
+            "id": 117,
+            "title": "Sample 117",
+            "genres": [
+              "Action",
+              "Sci-Fi"
+            ],
+            "year": 2022,
+            "studios": [
+              "Studio 0"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 26,
+            "duration": 24,
+            "format": "tv",
+            "members": 1989000,
+            "score": 6,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947182000
+        },
+        "118": {
+          "action": "watch",
+          "anime": {
+            "id": 118,
+            "title": "Sample 118",
+            "genres": [
+              "Comedy"
+            ],
+            "year": 2023,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 49,
+            "duration": 24,
+            "format": "tv",
+            "members": 2006000,
+            "score": 6.25,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947181000
+        },
+        "119": {
+          "action": "nope",
+          "anime": {
+            "id": 119,
+            "title": "Sample 119",
+            "genres": [
+              "Fantasy",
+              "Adventure"
+            ],
+            "year": 2024,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 84,
+            "duration": 24,
+            "format": "tv",
+            "members": 2023000,
+            "score": 6.5,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947180000
+        },
+        "120": {
+          "action": "good",
+          "anime": {
+            "id": 120,
+            "title": "Sample 120",
+            "genres": [
+              "Drama"
+            ],
+            "year": 2005,
+            "studios": [
+              "Studio 0"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 12,
+            "duration": 24,
+            "format": "tv",
+            "members": 2040000,
+            "score": 6.75,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947179000
+        },
+        "121": {
+          "action": "bad",
+          "anime": {
+            "id": 121,
+            "title": "Sample 121",
+            "genres": [
+              "Action",
+              "Sci-Fi"
+            ],
+            "year": 2006,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 26,
+            "duration": 24,
+            "format": "tv",
+            "members": 2057000,
+            "score": 7,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947178000
+        },
+        "122": {
+          "action": "watch",
+          "anime": {
+            "id": 122,
+            "title": "Sample 122",
+            "genres": [
+              "Comedy"
+            ],
+            "year": 2007,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 49,
+            "duration": 24,
+            "format": "tv",
+            "members": 2074000,
+            "score": 7.25,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947177000
+        },
+        "123": {
+          "action": "nope",
+          "anime": {
+            "id": 123,
+            "title": "Sample 123",
+            "genres": [
+              "Fantasy",
+              "Adventure"
+            ],
+            "year": 2008,
+            "studios": [
+              "Studio 0"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 84,
+            "duration": 24,
+            "format": "tv",
+            "members": 2091000,
+            "score": 7.5,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947176000
+        },
+        "124": {
+          "action": "good",
+          "anime": {
+            "id": 124,
+            "title": "Sample 124",
+            "genres": [
+              "Drama"
+            ],
+            "year": 2009,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 12,
+            "duration": 24,
+            "format": "tv",
+            "members": 2108000,
+            "score": 7.75,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947175000
+        },
+        "125": {
+          "action": "bad",
+          "anime": {
+            "id": 125,
+            "title": "Sample 125",
+            "genres": [
+              "Action",
+              "Sci-Fi"
+            ],
+            "year": 2010,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 26,
+            "duration": 24,
+            "format": "tv",
+            "members": 2125000,
+            "score": 8,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947174000
+        },
+        "126": {
+          "action": "watch",
+          "anime": {
+            "id": 126,
+            "title": "Sample 126",
+            "genres": [
+              "Comedy"
+            ],
+            "year": 2011,
+            "studios": [
+              "Studio 0"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 49,
+            "duration": 24,
+            "format": "tv",
+            "members": 2142000,
+            "score": 6,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947173000
+        },
+        "127": {
+          "action": "nope",
+          "anime": {
+            "id": 127,
+            "title": "Sample 127",
+            "genres": [
+              "Fantasy",
+              "Adventure"
+            ],
+            "year": 2012,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 84,
+            "duration": 24,
+            "format": "tv",
+            "members": 2159000,
+            "score": 6.25,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947172000
+        },
+        "128": {
+          "action": "good",
+          "anime": {
+            "id": 128,
+            "title": "Sample 128",
+            "genres": [
+              "Drama"
+            ],
+            "year": 2013,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 12,
+            "duration": 24,
+            "format": "tv",
+            "members": 2176000,
+            "score": 6.5,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947171000
+        },
+        "129": {
+          "action": "bad",
+          "anime": {
+            "id": 129,
+            "title": "Sample 129",
+            "genres": [
+              "Action",
+              "Sci-Fi"
+            ],
+            "year": 2014,
+            "studios": [
+              "Studio 0"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 26,
+            "duration": 24,
+            "format": "tv",
+            "members": 2193000,
+            "score": 6.75,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947170000
+        },
+        "130": {
+          "action": "watch",
+          "anime": {
+            "id": 130,
+            "title": "Sample 130",
+            "genres": [
+              "Comedy"
+            ],
+            "year": 2015,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 49,
+            "duration": 24,
+            "format": "tv",
+            "members": 2210000,
+            "score": 7,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947169000
+        },
+        "131": {
+          "action": "nope",
+          "anime": {
+            "id": 131,
+            "title": "Sample 131",
+            "genres": [
+              "Fantasy",
+              "Adventure"
+            ],
+            "year": 2016,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 84,
+            "duration": 24,
+            "format": "tv",
+            "members": 2227000,
+            "score": 7.25,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947168000
+        },
+        "132": {
+          "action": "good",
+          "anime": {
+            "id": 132,
+            "title": "Sample 132",
+            "genres": [
+              "Drama"
+            ],
+            "year": 2017,
+            "studios": [
+              "Studio 0"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 12,
+            "duration": 24,
+            "format": "tv",
+            "members": 2244000,
+            "score": 7.5,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947167000
+        },
+        "133": {
+          "action": "bad",
+          "anime": {
+            "id": 133,
+            "title": "Sample 133",
+            "genres": [
+              "Action",
+              "Sci-Fi"
+            ],
+            "year": 2018,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 26,
+            "duration": 24,
+            "format": "tv",
+            "members": 2261000,
+            "score": 7.75,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947166000
+        },
+        "134": {
+          "action": "watch",
+          "anime": {
+            "id": 134,
+            "title": "Sample 134",
+            "genres": [
+              "Comedy"
+            ],
+            "year": 2019,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 49,
+            "duration": 24,
+            "format": "tv",
+            "members": 2278000,
+            "score": 8,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947165000
+        },
+        "135": {
+          "action": "nope",
+          "anime": {
+            "id": 135,
+            "title": "Sample 135",
+            "genres": [
+              "Fantasy",
+              "Adventure"
+            ],
+            "year": 2020,
+            "studios": [
+              "Studio 0"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 84,
+            "duration": 24,
+            "format": "tv",
+            "members": 2295000,
+            "score": 6,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947164000
+        },
+        "136": {
+          "action": "good",
+          "anime": {
+            "id": 136,
+            "title": "Sample 136",
+            "genres": [
+              "Drama"
+            ],
+            "year": 2021,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 12,
+            "duration": 24,
+            "format": "tv",
+            "members": 2312000,
+            "score": 6.25,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947163000
+        },
+        "137": {
+          "action": "bad",
+          "anime": {
+            "id": 137,
+            "title": "Sample 137",
+            "genres": [
+              "Action",
+              "Sci-Fi"
+            ],
+            "year": 2022,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 26,
+            "duration": 24,
+            "format": "tv",
+            "members": 2329000,
+            "score": 6.5,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947162000
+        },
+        "138": {
+          "action": "watch",
+          "anime": {
+            "id": 138,
+            "title": "Sample 138",
+            "genres": [
+              "Comedy"
+            ],
+            "year": 2023,
+            "studios": [
+              "Studio 0"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 49,
+            "duration": 24,
+            "format": "tv",
+            "members": 2346000,
+            "score": 6.75,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947161000
+        },
+        "139": {
+          "action": "nope",
+          "anime": {
+            "id": 139,
+            "title": "Sample 139",
+            "genres": [
+              "Fantasy",
+              "Adventure"
+            ],
+            "year": 2024,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 84,
+            "duration": 24,
+            "format": "tv",
+            "members": 2363000,
+            "score": 7,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947160000
+        },
+        "140": {
+          "action": "good",
+          "anime": {
+            "id": 140,
+            "title": "Sample 140",
+            "genres": [
+              "Drama"
+            ],
+            "year": 2005,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 12,
+            "duration": 24,
+            "format": "tv",
+            "members": 2380000,
+            "score": 7.25,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947159000
+        },
+        "141": {
+          "action": "bad",
+          "anime": {
+            "id": 141,
+            "title": "Sample 141",
+            "genres": [
+              "Action",
+              "Sci-Fi"
+            ],
+            "year": 2006,
+            "studios": [
+              "Studio 0"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 26,
+            "duration": 24,
+            "format": "tv",
+            "members": 2397000,
+            "score": 7.5,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947158000
+        },
+        "142": {
+          "action": "watch",
+          "anime": {
+            "id": 142,
+            "title": "Sample 142",
+            "genres": [
+              "Comedy"
+            ],
+            "year": 2007,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 49,
+            "duration": 24,
+            "format": "tv",
+            "members": 2414000,
+            "score": 7.75,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947157000
+        },
+        "143": {
+          "action": "nope",
+          "anime": {
+            "id": 143,
+            "title": "Sample 143",
+            "genres": [
+              "Fantasy",
+              "Adventure"
+            ],
+            "year": 2008,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 84,
+            "duration": 24,
+            "format": "tv",
+            "members": 2431000,
+            "score": 8,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947156000
+        },
+        "144": {
+          "action": "good",
+          "anime": {
+            "id": 144,
+            "title": "Sample 144",
+            "genres": [
+              "Drama"
+            ],
+            "year": 2009,
+            "studios": [
+              "Studio 0"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 12,
+            "duration": 24,
+            "format": "tv",
+            "members": 2448000,
+            "score": 6,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947155000
+        },
+        "145": {
+          "action": "bad",
+          "anime": {
+            "id": 145,
+            "title": "Sample 145",
+            "genres": [
+              "Action",
+              "Sci-Fi"
+            ],
+            "year": 2010,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 26,
+            "duration": 24,
+            "format": "tv",
+            "members": 2465000,
+            "score": 6.25,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947154000
+        },
+        "146": {
+          "action": "watch",
+          "anime": {
+            "id": 146,
+            "title": "Sample 146",
+            "genres": [
+              "Comedy"
+            ],
+            "year": 2011,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 49,
+            "duration": 24,
+            "format": "tv",
+            "members": 2482000,
+            "score": 6.5,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947153000
+        },
+        "147": {
+          "action": "nope",
+          "anime": {
+            "id": 147,
+            "title": "Sample 147",
+            "genres": [
+              "Fantasy",
+              "Adventure"
+            ],
+            "year": 2012,
+            "studios": [
+              "Studio 0"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 84,
+            "duration": 24,
+            "format": "tv",
+            "members": 2499000,
+            "score": 6.75,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947152000
+        },
+        "148": {
+          "action": "good",
+          "anime": {
+            "id": 148,
+            "title": "Sample 148",
+            "genres": [
+              "Drama"
+            ],
+            "year": 2013,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 12,
+            "duration": 24,
+            "format": "tv",
+            "members": 2516000,
+            "score": 7,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947151000
+        },
+        "149": {
+          "action": "bad",
+          "anime": {
+            "id": 149,
+            "title": "Sample 149",
+            "genres": [
+              "Action",
+              "Sci-Fi"
+            ],
+            "year": 2014,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 26,
+            "duration": 24,
+            "format": "tv",
+            "members": 2533000,
+            "score": 7.25,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947150000
+        }
+      },
+      "list": [
+        {
+          "id": 3,
+          "title": "Sample 3",
+          "genres": [
+            "Fantasy",
+            "Adventure"
+          ],
+          "year": 2008,
+          "studios": [
+            "Studio 0"
+          ],
+          "synopsis": "Rivals build a team to reach the final match.",
+          "episodes": 84,
+          "duration": 24,
+          "format": "tv",
+          "members": 51000,
+          "score": 6.75,
+          "nsfw": "white",
+          "status": "finished_airing",
+          "prequels": [],
+          "recommendations": [],
+          "listStatus": {
+            "status": "completed",
+            "score": 8
+          }
+        },
+        {
+          "id": 7,
+          "title": "Sample 7",
+          "genres": [
+            "Fantasy",
+            "Adventure"
+          ],
+          "year": 2012,
+          "studios": [
+            "Studio 1"
+          ],
+          "synopsis": "Rivals build a team to reach the final match.",
+          "episodes": 84,
+          "duration": 24,
+          "format": "tv",
+          "members": 119000,
+          "score": 7.75,
+          "nsfw": "white",
+          "status": "finished_airing",
+          "prequels": [],
+          "recommendations": [],
+          "listStatus": {
+            "status": "plan_to_watch"
+          }
+        },
+        {
+          "id": 9,
+          "title": "Sample 9",
+          "genres": [
+            "Action",
+            "Sci-Fi"
+          ],
+          "year": 2014,
+          "studios": [
+            "Studio 0"
+          ],
+          "synopsis": "Rivals build a team to reach the final match.",
+          "episodes": 26,
+          "duration": 24,
+          "format": "tv",
+          "members": 153000,
+          "score": 6,
+          "nsfw": "white",
+          "status": "finished_airing",
+          "prequels": [],
+          "recommendations": [],
+          "listStatus": {
+            "status": "watching",
+            "score": 7
+          }
+        },
+        {
+          "id": 10,
+          "title": "Sample 10",
+          "genres": [
+            "Comedy"
+          ],
+          "year": 2015,
+          "studios": [
+            "Studio 1"
+          ],
+          "synopsis": "Friends unravel a mystery on an island.",
+          "episodes": 49,
+          "duration": 0,
+          "format": "tv",
+          "members": 170000,
+          "score": null,
+          "nsfw": "white",
+          "status": "finished_airing",
+          "prequels": [],
+          "recommendations": [],
+          "listStatus": {
+            "status": "plan_to_watch"
+          }
+        }
+      ],
+      "preferences": {},
+      "skipped": [
+        15
+      ],
+      "draw": 0.8,
+      "randomDraws": [
+        0.8,
+        0.23267326732673269,
+        0.599009900990099,
+        0.9653465346534653,
+        0.3316831683168317,
+        0.698019801980198,
+        0.06435643564356436,
+        0.4306930693069307,
+        0.7970297029702971,
+        0.16336633663366337,
+        0.5297029702970297,
+        0.8960396039603961,
+        0.2623762376237624,
+        0.6287128712871287,
+        0.995049504950495,
+        0.3613861386138614,
+        0.7277227722772277,
+        0.09405940594059406,
+        0.4603960396039604,
+        0.8267326732673267,
+        0.19306930693069307,
+        0.5594059405940595
+      ],
+      "expected": {
+        "normalizedPreferences": {
+          "comparisons": [],
+          "scoreMin": null,
+          "scoreMax": null,
+          "includeNonCanonMovies": false,
+          "includeNsfw": false,
+          "favoriteGenres": [],
+          "preferredNodes": [],
+          "restrictNodes": false,
+          "requiredCategories": [],
+          "requiredThemes": [],
+          "restrictGenres": false,
+          "favoriteAnime": [],
+          "formats": [],
+          "lengths": [],
+          "finishedOnly": false,
+          "includeUnknown": true,
+          "childrenTitles": "hide"
+        },
+        "eligibleIds": [
+          11,
+          12,
+          13,
+          14,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          33,
+          34
+        ],
+        "discover": [
+          {
+            "id": 16,
+            "label": "Based on your taste"
+          },
+          {
+            "id": 24,
+            "label": "Based on your taste"
+          },
+          {
+            "id": 12,
+            "label": "Based on your taste"
+          },
+          {
+            "id": 25,
+            "label": "Based on your taste"
+          },
+          {
+            "id": 22,
+            "label": "Based on your taste"
+          },
+          {
+            "id": 20,
+            "label": "Based on your taste"
+          }
+        ],
+        "ranked": [
+          {
+            "id": 16,
+            "score": 0.3837382292129489,
+            "tier": 1
+          },
+          {
+            "id": 28,
+            "score": 0.3837382292129489,
+            "tier": 2
+          },
+          {
+            "id": 12,
+            "score": 0.3797239621043333,
+            "tier": 3
+          },
+          {
+            "id": 24,
+            "score": 0.3797239621043333,
+            "tier": 4
+          },
+          {
+            "id": 20,
+            "score": 0.3721808479552524,
+            "tier": 5
+          },
+          {
+            "id": 34,
+            "score": 0.008100569708587108,
+            "tier": 6
+          },
+          {
+            "id": 22,
+            "score": -0.015137460523039034,
+            "tier": 7
+          },
+          {
+            "id": 18,
+            "score": -0.03399945128333523,
+            "tier": 8
+          },
+          {
+            "id": 30,
+            "score": -0.03399945128333523,
+            "tier": 9
+          },
+          {
+            "id": 14,
+            "score": -0.04238713171977952,
+            "tier": 10
+          },
+          {
+            "id": 26,
+            "score": -0.04238713171977952,
+            "tier": 11
+          },
+          {
+            "id": 19,
+            "score": -0.32380531239859867,
+            "tier": 12
+          },
+          {
+            "id": 27,
+            "score": -0.3420432100999812,
+            "tier": 13
+          },
+          {
+            "id": 11,
+            "score": -0.3477254475115361,
+            "tier": 14
+          },
+          {
+            "id": 23,
+            "score": -0.3477254475115361,
+            "tier": 15
+          },
+          {
+            "id": 13,
+            "score": -0.4102447406577852,
+            "tier": 16
+          },
+          {
+            "id": 25,
+            "score": -0.4102447406577852,
+            "tier": 17
+          },
+          {
+            "id": 21,
+            "score": -0.4202936086921787,
+            "tier": 18
+          },
+          {
+            "id": 33,
+            "score": -0.4202936086921787,
+            "tier": 19
+          },
+          {
+            "id": 17,
+            "score": -0.42783665197779125,
+            "tier": 20
+          },
+          {
+            "id": 29,
+            "score": -0.42783665197779125,
+            "tier": 21
+          }
+        ]
+      }
+    },
+    {
+      "name": "explore",
+      "reactions": {
+        "1": {
+          "action": "good",
+          "anime": {
+            "id": 1,
+            "title": "Sample 1",
+            "genres": [
+              "Action",
+              "Sci-Fi"
+            ],
+            "year": 2006,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 26,
+            "duration": 24,
+            "format": "tv",
+            "members": 17000,
+            "score": 6.25,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947199000
+        },
+        "2": {
+          "action": "bad",
+          "anime": {
+            "id": 2,
+            "title": "Sample 2",
+            "genres": [
+              "Comedy"
+            ],
+            "year": 2007,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 49,
+            "duration": 24,
+            "format": "tv",
+            "members": 34000,
+            "score": 6.5,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947198000
+        },
+        "3": {
+          "action": "watch",
+          "anime": {
+            "id": 3,
+            "title": "Sample 3",
+            "genres": [
+              "Fantasy",
+              "Adventure"
+            ],
+            "year": 2008,
+            "studios": [
+              "Studio 0"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 84,
+            "duration": 24,
+            "format": "tv",
+            "members": 51000,
+            "score": 6.75,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947197000
+        },
+        "4": {
+          "action": "nope",
+          "anime": {
+            "id": 4,
+            "title": "Sample 4",
+            "genres": [
+              "Drama"
+            ],
+            "year": 2009,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 12,
+            "duration": 24,
+            "format": "tv",
+            "members": 68000,
+            "score": 7,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947196000
+        },
+        "5": {
+          "action": "good",
+          "anime": {
+            "id": 5,
+            "title": "Sample 5",
+            "genres": [
+              "Action",
+              "Sci-Fi"
+            ],
+            "year": 2010,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 26,
+            "duration": 24,
+            "format": "tv",
+            "members": 85000,
+            "score": 7.25,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947195000
+        },
+        "6": {
+          "action": "bad",
+          "anime": {
+            "id": 6,
+            "title": "Sample 6",
+            "genres": [
+              "Comedy"
+            ],
+            "year": 2011,
+            "studios": [
+              "Studio 0"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 49,
+            "duration": 24,
+            "format": "tv",
+            "members": 102000,
+            "score": 7.5,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947194000
+        },
+        "7": {
+          "action": "watch",
+          "anime": {
+            "id": 7,
+            "title": "Sample 7",
+            "genres": [
+              "Fantasy",
+              "Adventure"
+            ],
+            "year": 2012,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 84,
+            "duration": 24,
+            "format": "tv",
+            "members": 119000,
+            "score": 7.75,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947193000
+        },
+        "8": {
+          "action": "nope",
+          "anime": {
+            "id": 8,
+            "title": "Sample 8",
+            "genres": [
+              "Drama"
+            ],
+            "year": 2013,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 12,
+            "duration": 24,
+            "format": "tv",
+            "members": 136000,
+            "score": 8,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947192000
+        }
+      },
+      "list": [
+        {
+          "id": 3,
+          "title": "Sample 3",
+          "genres": [
+            "Fantasy",
+            "Adventure"
+          ],
+          "year": 2008,
+          "studios": [
+            "Studio 0"
+          ],
+          "synopsis": "Rivals build a team to reach the final match.",
+          "episodes": 84,
+          "duration": 24,
+          "format": "tv",
+          "members": 51000,
+          "score": 6.75,
+          "nsfw": "white",
+          "status": "finished_airing",
+          "prequels": [],
+          "recommendations": [],
+          "listStatus": {
+            "status": "completed",
+            "score": 8
+          }
+        },
+        {
+          "id": 7,
+          "title": "Sample 7",
+          "genres": [
+            "Fantasy",
+            "Adventure"
+          ],
+          "year": 2012,
+          "studios": [
+            "Studio 1"
+          ],
+          "synopsis": "Rivals build a team to reach the final match.",
+          "episodes": 84,
+          "duration": 24,
+          "format": "tv",
+          "members": 119000,
+          "score": 7.75,
+          "nsfw": "white",
+          "status": "finished_airing",
+          "prequels": [],
+          "recommendations": [],
+          "listStatus": {
+            "status": "plan_to_watch"
+          }
+        },
+        {
+          "id": 9,
+          "title": "Sample 9",
+          "genres": [
+            "Action",
+            "Sci-Fi"
+          ],
+          "year": 2014,
+          "studios": [
+            "Studio 0"
+          ],
+          "synopsis": "Rivals build a team to reach the final match.",
+          "episodes": 26,
+          "duration": 24,
+          "format": "tv",
+          "members": 153000,
+          "score": 6,
+          "nsfw": "white",
+          "status": "finished_airing",
+          "prequels": [],
+          "recommendations": [],
+          "listStatus": {
+            "status": "watching",
+            "score": 7
+          }
+        },
+        {
+          "id": 10,
+          "title": "Sample 10",
+          "genres": [
+            "Comedy"
+          ],
+          "year": 2015,
+          "studios": [
+            "Studio 1"
+          ],
+          "synopsis": "Friends unravel a mystery on an island.",
+          "episodes": 49,
+          "duration": 0,
+          "format": "tv",
+          "members": 170000,
+          "score": null,
+          "nsfw": "white",
+          "status": "finished_airing",
+          "prequels": [],
+          "recommendations": [],
+          "listStatus": {
+            "status": "plan_to_watch"
+          }
+        }
+      ],
+      "preferences": {
+        "favoriteGenres": [
+          "Comedy"
+        ]
+      },
+      "skipped": [
+        15
+      ],
+      "draw": 0.36,
+      "randomDraws": [
+        0.36,
+        0.23267326732673269,
+        0.599009900990099,
+        0.9653465346534653,
+        0.3316831683168317,
+        0.698019801980198,
+        0.06435643564356436,
+        0.4306930693069307,
+        0.7970297029702971,
+        0.16336633663366337,
+        0.5297029702970297,
+        0.8960396039603961,
+        0.2623762376237624,
+        0.6287128712871287,
+        0.995049504950495,
+        0.3613861386138614,
+        0.7277227722772277,
+        0.09405940594059406,
+        0.4603960396039604,
+        0.8267326732673267,
+        0.19306930693069307,
+        0.5594059405940595
+      ],
+      "expected": {
+        "normalizedPreferences": {
+          "comparisons": [],
+          "scoreMin": null,
+          "scoreMax": null,
+          "includeNonCanonMovies": false,
+          "includeNsfw": false,
+          "favoriteGenres": [
+            "Comedy"
+          ],
+          "preferredNodes": [],
+          "restrictNodes": false,
+          "requiredCategories": [],
+          "requiredThemes": [],
+          "restrictGenres": false,
+          "favoriteAnime": [],
+          "formats": [],
+          "lengths": [],
+          "finishedOnly": false,
+          "includeUnknown": true,
+          "childrenTitles": "hide"
+        },
+        "eligibleIds": [
+          11,
+          12,
+          13,
+          14,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          33,
+          34
+        ],
+        "discover": [
+          {
+            "id": 25,
+            "label": "Explore something different"
+          },
+          {
+            "id": 13,
+            "label": "Explore something different"
+          },
+          {
+            "id": 19,
+            "label": "Explore something different"
+          },
+          {
+            "id": 27,
+            "label": "Explore something different"
+          },
+          {
+            "id": 21,
+            "label": "Explore something different"
+          },
+          {
+            "id": 29,
+            "label": "Explore something different"
+          }
+        ],
+        "ranked": [
+          {
+            "id": 13,
+            "score": 0.5048081515520394,
+            "tier": 1
+          },
+          {
+            "id": 25,
+            "score": 0.5048081515520394,
+            "tier": 2
+          },
+          {
+            "id": 21,
+            "score": 0.4948103677822164,
+            "tier": 3
+          },
+          {
+            "id": 33,
+            "score": 0.4948103677822164,
+            "tier": 4
+          },
+          {
+            "id": 17,
+            "score": 0.4926575582041164,
+            "tier": 5
+          },
+          {
+            "id": 29,
+            "score": 0.4926575582041164,
+            "tier": 6
+          },
+          {
+            "id": 19,
+            "score": 0.36420412085015097,
+            "tier": 7
+          },
+          {
+            "id": 27,
+            "score": 0.34947236001833315,
+            "tier": 8
+          },
+          {
+            "id": 11,
+            "score": 0.34909937640875527,
+            "tier": 9
+          },
+          {
+            "id": 23,
+            "score": 0.34909937640875527,
+            "tier": 10
+          },
+          {
+            "id": 16,
+            "score": -0.417509018031765,
+            "tier": 11
+          },
+          {
+            "id": 34,
+            "score": -0.4396537547187551,
+            "tier": 12
+          },
+          {
+            "id": 28,
+            "score": -0.417509018031765,
+            "tier": 13
+          },
+          {
+            "id": 20,
+            "score": -0.4322804777826945,
+            "tier": 14
+          },
+          {
+            "id": 12,
+            "score": -0.4332624972556741,
+            "tier": 15
+          },
+          {
+            "id": 24,
+            "score": -0.4332624972556741,
+            "tier": 16
+          },
+          {
+            "id": 22,
+            "score": -0.44728836520470683,
+            "tier": 17
+          },
+          {
+            "id": 18,
+            "score": -0.4582342980781495,
+            "tier": 18
+          },
+          {
+            "id": 30,
+            "score": -0.4582342980781495,
+            "tier": 19
+          },
+          {
+            "id": 14,
+            "score": -0.46016573279053685,
+            "tier": 20
+          },
+          {
+            "id": 26,
+            "score": -0.46016573279053685,
+            "tier": 21
+          }
+        ]
+      }
+    },
+    {
+      "name": "filtered",
+      "reactions": {
+        "1": {
+          "action": "good",
+          "anime": {
+            "id": 1,
+            "title": "Sample 1",
+            "genres": [
+              "Action",
+              "Sci-Fi"
+            ],
+            "year": 2006,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 26,
+            "duration": 24,
+            "format": "tv",
+            "members": 17000,
+            "score": 6.25,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947199000
+        },
+        "2": {
+          "action": "bad",
+          "anime": {
+            "id": 2,
+            "title": "Sample 2",
+            "genres": [
+              "Comedy"
+            ],
+            "year": 2007,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 49,
+            "duration": 24,
+            "format": "tv",
+            "members": 34000,
+            "score": 6.5,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947198000
+        },
+        "3": {
+          "action": "watch",
+          "anime": {
+            "id": 3,
+            "title": "Sample 3",
+            "genres": [
+              "Fantasy",
+              "Adventure"
+            ],
+            "year": 2008,
+            "studios": [
+              "Studio 0"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 84,
+            "duration": 24,
+            "format": "tv",
+            "members": 51000,
+            "score": 6.75,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947197000
+        },
+        "4": {
+          "action": "nope",
+          "anime": {
+            "id": 4,
+            "title": "Sample 4",
+            "genres": [
+              "Drama"
+            ],
+            "year": 2009,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 12,
+            "duration": 24,
+            "format": "tv",
+            "members": 68000,
+            "score": 7,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947196000
+        },
+        "5": {
+          "action": "good",
+          "anime": {
+            "id": 5,
+            "title": "Sample 5",
+            "genres": [
+              "Action",
+              "Sci-Fi"
+            ],
+            "year": 2010,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 26,
+            "duration": 24,
+            "format": "tv",
+            "members": 85000,
+            "score": 7.25,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947195000
+        },
+        "6": {
+          "action": "bad",
+          "anime": {
+            "id": 6,
+            "title": "Sample 6",
+            "genres": [
+              "Comedy"
+            ],
+            "year": 2011,
+            "studios": [
+              "Studio 0"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 49,
+            "duration": 24,
+            "format": "tv",
+            "members": 102000,
+            "score": 7.5,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947194000
+        },
+        "7": {
+          "action": "watch",
+          "anime": {
+            "id": 7,
+            "title": "Sample 7",
+            "genres": [
+              "Fantasy",
+              "Adventure"
+            ],
+            "year": 2012,
+            "studios": [
+              "Studio 1"
+            ],
+            "synopsis": "Rivals build a team to reach the final match.",
+            "episodes": 84,
+            "duration": 24,
+            "format": "tv",
+            "members": 119000,
+            "score": 7.75,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947193000
+        },
+        "8": {
+          "action": "nope",
+          "anime": {
+            "id": 8,
+            "title": "Sample 8",
+            "genres": [
+              "Drama"
+            ],
+            "year": 2013,
+            "studios": [
+              "Studio 2"
+            ],
+            "synopsis": "Friends unravel a mystery on an island.",
+            "episodes": 12,
+            "duration": 24,
+            "format": "tv",
+            "members": 136000,
+            "score": 8,
+            "nsfw": "white",
+            "status": "finished_airing",
+            "prequels": [],
+            "recommendations": []
+          },
+          "at": 1796947192000
+        }
+      },
+      "list": [
+        {
+          "id": 3,
+          "title": "Sample 3",
+          "genres": [
+            "Fantasy",
+            "Adventure"
+          ],
+          "year": 2008,
+          "studios": [
+            "Studio 0"
+          ],
+          "synopsis": "Rivals build a team to reach the final match.",
+          "episodes": 84,
+          "duration": 24,
+          "format": "tv",
+          "members": 51000,
+          "score": 6.75,
+          "nsfw": "white",
+          "status": "finished_airing",
+          "prequels": [],
+          "recommendations": [],
+          "listStatus": {
+            "status": "completed",
+            "score": 8
+          }
+        },
+        {
+          "id": 7,
+          "title": "Sample 7",
+          "genres": [
+            "Fantasy",
+            "Adventure"
+          ],
+          "year": 2012,
+          "studios": [
+            "Studio 1"
+          ],
+          "synopsis": "Rivals build a team to reach the final match.",
+          "episodes": 84,
+          "duration": 24,
+          "format": "tv",
+          "members": 119000,
+          "score": 7.75,
+          "nsfw": "white",
+          "status": "finished_airing",
+          "prequels": [],
+          "recommendations": [],
+          "listStatus": {
+            "status": "plan_to_watch"
+          }
+        },
+        {
+          "id": 9,
+          "title": "Sample 9",
+          "genres": [
+            "Action",
+            "Sci-Fi"
+          ],
+          "year": 2014,
+          "studios": [
+            "Studio 0"
+          ],
+          "synopsis": "Rivals build a team to reach the final match.",
+          "episodes": 26,
+          "duration": 24,
+          "format": "tv",
+          "members": 153000,
+          "score": 6,
+          "nsfw": "white",
+          "status": "finished_airing",
+          "prequels": [],
+          "recommendations": [],
+          "listStatus": {
+            "status": "watching",
+            "score": 7
+          }
+        },
+        {
+          "id": 10,
+          "title": "Sample 10",
+          "genres": [
+            "Comedy"
+          ],
+          "year": 2015,
+          "studios": [
+            "Studio 1"
+          ],
+          "synopsis": "Friends unravel a mystery on an island.",
+          "episodes": 49,
+          "duration": 0,
+          "format": "tv",
+          "members": 170000,
+          "score": null,
+          "nsfw": "white",
+          "status": "finished_airing",
+          "prequels": [],
+          "recommendations": [],
+          "listStatus": {
+            "status": "plan_to_watch"
+          }
+        }
+      ],
+      "preferences": {
+        "formats": [
+          "series"
+        ],
+        "lengths": [
+          "short",
+          "standard"
+        ],
+        "finishedOnly": true
+      },
+      "skipped": [
+        12
+      ],
+      "draw": 0.12,
+      "randomDraws": [
+        0.12,
+        0.23267326732673269,
+        0.599009900990099,
+        0.9653465346534653,
+        0.3316831683168317,
+        0.698019801980198,
+        0.06435643564356436,
+        0.4306930693069307,
+        0.7970297029702971,
+        0.16336633663366337
+      ],
+      "expected": {
+        "normalizedPreferences": {
+          "comparisons": [],
+          "scoreMin": null,
+          "scoreMax": null,
+          "includeNonCanonMovies": false,
+          "includeNsfw": false,
+          "favoriteGenres": [],
+          "preferredNodes": [],
+          "restrictNodes": false,
+          "requiredCategories": [],
+          "requiredThemes": [],
+          "restrictGenres": false,
+          "favoriteAnime": [],
+          "formats": [
+            "series"
+          ],
+          "lengths": [
+            "short",
+            "standard"
+          ],
+          "finishedOnly": true,
+          "includeUnknown": true,
+          "childrenTitles": "hide"
+        },
+        "eligibleIds": [
+          13,
+          16,
+          17,
+          20,
+          21,
+          24,
+          25,
+          28,
+          29
+        ],
+        "discover": [
+          {
+            "id": 17,
+            "label": "Based on your taste"
+          },
+          {
+            "id": 21,
+            "label": "Based on your taste"
+          },
+          {
+            "id": 25,
+            "label": "Based on your taste"
+          },
+          {
+            "id": 13,
+            "label": "Based on your taste"
+          },
+          {
+            "id": 29,
+            "label": "Based on your taste"
+          },
+          {
+            "id": 28,
+            "label": "Based on your taste"
+          }
+        ],
+        "ranked": [
+          {
+            "id": 13,
+            "score": 0.5049609183698379,
+            "tier": 1
+          },
+          {
+            "id": 25,
+            "score": 0.5049609183698379,
+            "tier": 2
+          },
+          {
+            "id": 21,
+            "score": 0.49519626940131095,
+            "tier": 3
+          },
+          {
+            "id": 17,
+            "score": 0.4930552302904966,
+            "tier": 4
+          },
+          {
+            "id": 29,
+            "score": 0.4930552302904966,
+            "tier": 5
+          },
+          {
+            "id": 16,
+            "score": -0.409444644949717,
+            "tier": 6
+          },
+          {
+            "id": 28,
+            "score": -0.409444644949717,
+            "tier": 7
+          },
+          {
+            "id": 20,
+            "score": -0.4240734896852847,
+            "tier": 8
+          },
+          {
+            "id": 24,
+            "score": -0.42521555970477387,
+            "tier": 9
+          }
+        ]
+      }
+    }
+  ],
+  "watchlist": {
+    "reactions": {
+      "1": {
+        "action": "good",
+        "anime": {
+          "id": 1,
+          "title": "Sample 1",
+          "genres": [
+            "Action",
+            "Sci-Fi"
+          ],
+          "year": 2006,
+          "studios": [
+            "Studio 1"
+          ],
+          "synopsis": "Rivals build a team to reach the final match.",
+          "episodes": 26,
+          "duration": 24,
+          "format": "tv",
+          "members": 17000,
+          "score": 6.25,
+          "nsfw": "white",
+          "status": "finished_airing",
+          "prequels": [],
+          "recommendations": []
+        },
+        "at": 1796947199000
+      },
+      "2": {
+        "action": "bad",
+        "anime": {
+          "id": 2,
+          "title": "Sample 2",
+          "genres": [
+            "Comedy"
+          ],
+          "year": 2007,
+          "studios": [
+            "Studio 2"
+          ],
+          "synopsis": "Friends unravel a mystery on an island.",
+          "episodes": 49,
+          "duration": 24,
+          "format": "tv",
+          "members": 34000,
+          "score": 6.5,
+          "nsfw": "white",
+          "status": "finished_airing",
+          "prequels": [],
+          "recommendations": []
+        },
+        "at": 1796947198000
+      },
+      "3": {
+        "action": "watch",
+        "anime": {
+          "id": 3,
+          "title": "Sample 3",
+          "genres": [
+            "Fantasy",
+            "Adventure"
+          ],
+          "year": 2008,
+          "studios": [
+            "Studio 0"
+          ],
+          "synopsis": "Rivals build a team to reach the final match.",
+          "episodes": 84,
+          "duration": 24,
+          "format": "tv",
+          "members": 51000,
+          "score": 6.75,
+          "nsfw": "white",
+          "status": "finished_airing",
+          "prequels": [],
+          "recommendations": []
+        },
+        "at": 1796947197000
+      },
+      "4": {
+        "action": "nope",
+        "anime": {
+          "id": 4,
+          "title": "Sample 4",
+          "genres": [
+            "Drama"
+          ],
+          "year": 2009,
+          "studios": [
+            "Studio 1"
+          ],
+          "synopsis": "Friends unravel a mystery on an island.",
+          "episodes": 12,
+          "duration": 24,
+          "format": "tv",
+          "members": 68000,
+          "score": 7,
+          "nsfw": "white",
+          "status": "finished_airing",
+          "prequels": [],
+          "recommendations": []
+        },
+        "at": 1796947196000
+      },
+      "5": {
+        "action": "good",
+        "anime": {
+          "id": 5,
+          "title": "Sample 5",
+          "genres": [
+            "Action",
+            "Sci-Fi"
+          ],
+          "year": 2010,
+          "studios": [
+            "Studio 2"
+          ],
+          "synopsis": "Rivals build a team to reach the final match.",
+          "episodes": 26,
+          "duration": 24,
+          "format": "tv",
+          "members": 85000,
+          "score": 7.25,
+          "nsfw": "white",
+          "status": "finished_airing",
+          "prequels": [],
+          "recommendations": []
+        },
+        "at": 1796947195000
+      },
+      "6": {
+        "action": "bad",
+        "anime": {
+          "id": 6,
+          "title": "Sample 6",
+          "genres": [
+            "Comedy"
+          ],
+          "year": 2011,
+          "studios": [
+            "Studio 0"
+          ],
+          "synopsis": "Friends unravel a mystery on an island.",
+          "episodes": 49,
+          "duration": 24,
+          "format": "tv",
+          "members": 102000,
+          "score": 7.5,
+          "nsfw": "white",
+          "status": "finished_airing",
+          "prequels": [],
+          "recommendations": []
+        },
+        "at": 1796947194000
+      },
+      "7": {
+        "action": "watch",
+        "anime": {
+          "id": 7,
+          "title": "Sample 7",
+          "genres": [
+            "Fantasy",
+            "Adventure"
+          ],
+          "year": 2012,
+          "studios": [
+            "Studio 1"
+          ],
+          "synopsis": "Rivals build a team to reach the final match.",
+          "episodes": 84,
+          "duration": 24,
+          "format": "tv",
+          "members": 119000,
+          "score": 7.75,
+          "nsfw": "white",
+          "status": "finished_airing",
+          "prequels": [],
+          "recommendations": []
+        },
+        "at": 1796947193000
+      },
+      "8": {
+        "action": "nope",
+        "anime": {
+          "id": 8,
+          "title": "Sample 8",
+          "genres": [
+            "Drama"
+          ],
+          "year": 2013,
+          "studios": [
+            "Studio 2"
+          ],
+          "synopsis": "Friends unravel a mystery on an island.",
+          "episodes": 12,
+          "duration": 24,
+          "format": "tv",
+          "members": 136000,
+          "score": 8,
+          "nsfw": "white",
+          "status": "finished_airing",
+          "prequels": [],
+          "recommendations": []
+        },
+        "at": 1796947192000
+      },
+      "11": {
+        "action": "watch",
+        "at": 1796947200000,
+        "anime": {
+          "id": 11,
+          "title": "Sample 11",
+          "genres": [
+            "Fantasy",
+            "Adventure"
+          ],
+          "year": 2016,
+          "studios": [
+            "Studio 2"
+          ],
+          "synopsis": "Rivals build a team to reach the final match.",
+          "episodes": 84,
+          "duration": 24,
+          "format": "tv",
+          "members": 187000,
+          "score": 6.5,
+          "nsfw": "white",
+          "status": "finished_airing",
+          "prequels": [],
+          "recommendations": []
+        }
+      }
+    },
+    "list": [
+      {
+        "id": 3,
+        "title": "Sample 3",
+        "genres": [
+          "Fantasy",
+          "Adventure"
+        ],
+        "year": 2008,
+        "studios": [
+          "Studio 0"
+        ],
+        "synopsis": "Rivals build a team to reach the final match.",
+        "episodes": 84,
+        "duration": 24,
+        "format": "tv",
+        "members": 51000,
+        "score": 6.75,
+        "nsfw": "white",
+        "status": "finished_airing",
+        "prequels": [],
+        "recommendations": [],
+        "listStatus": {
+          "status": "completed",
+          "score": 8
+        }
+      },
+      {
+        "id": 7,
+        "title": "Sample 7",
+        "genres": [
+          "Fantasy",
+          "Adventure"
+        ],
+        "year": 2012,
+        "studios": [
+          "Studio 1"
+        ],
+        "synopsis": "Rivals build a team to reach the final match.",
+        "episodes": 84,
+        "duration": 24,
+        "format": "tv",
+        "members": 119000,
+        "score": 7.75,
+        "nsfw": "white",
+        "status": "finished_airing",
+        "prequels": [],
+        "recommendations": [],
+        "listStatus": {
+          "status": "plan_to_watch"
+        }
+      },
+      {
+        "id": 9,
+        "title": "Sample 9",
+        "genres": [
+          "Action",
+          "Sci-Fi"
+        ],
+        "year": 2014,
+        "studios": [
+          "Studio 0"
+        ],
+        "synopsis": "Rivals build a team to reach the final match.",
+        "episodes": 26,
+        "duration": 24,
+        "format": "tv",
+        "members": 153000,
+        "score": 6,
+        "nsfw": "white",
+        "status": "finished_airing",
+        "prequels": [],
+        "recommendations": [],
+        "listStatus": {
+          "status": "watching",
+          "score": 7
+        }
+      },
+      {
+        "id": 10,
+        "title": "Sample 10",
+        "genres": [
+          "Comedy"
+        ],
+        "year": 2015,
+        "studios": [
+          "Studio 1"
+        ],
+        "synopsis": "Friends unravel a mystery on an island.",
+        "episodes": 49,
+        "duration": 0,
+        "format": "tv",
+        "members": 170000,
+        "score": null,
+        "nsfw": "white",
+        "status": "finished_airing",
+        "prequels": [],
+        "recommendations": [],
+        "listStatus": {
+          "status": "plan_to_watch"
+        }
+      }
+    ],
+    "expected": {
+      "entries": [
+        {
+          "id": 7,
+          "site": true,
+          "mal": true,
+          "addedAt": 1796947193000
+        },
+        {
+          "id": 10,
+          "site": false,
+          "mal": true,
+          "addedAt": null
+        },
+        {
+          "id": 11,
+          "site": true,
+          "mal": false,
+          "addedAt": 1796947200000
+        }
+      ],
+      "missingPlanIds": [
+        11
+      ],
+      "sortIds": {
+        "match": [
+          7,
+          11,
+          10
+        ],
+        "newest": [
+          11,
+          7,
+          10
+        ],
+        "oldest": [
+          7,
+          11,
+          10
+        ],
+        "shortest": [
+          11,
+          7,
+          10
+        ],
+        "longest": [
+          11,
+          7,
+          10
+        ],
+        "highest-rated": [
+          7,
+          11,
+          10
+        ],
+        "lowest-rated": [
+          11,
+          7,
+          10
+        ]
+      }
+    }
+  },
+  "gestures": [
+    {
+      "dx": -72,
+      "dy": 0,
+      "action": "good"
+    },
+    {
+      "dx": 72,
+      "dy": 0,
+      "action": "bad"
+    },
+    {
+      "dx": 0,
+      "dy": -72,
+      "action": "watch"
+    },
+    {
+      "dx": 0,
+      "dy": 72,
+      "action": "nope"
+    },
+    {
+      "dx": 70,
+      "dy": 0,
+      "action": null
+    },
+    {
+      "dx": 80,
+      "dy": 76,
+      "action": null
+    },
+    {
+      "dx": 100,
+      "dy": 80,
+      "action": "bad"
+    }
+  ],
+  "lengths": [
+    {
+      "length": "short",
+      "input": [
+        1,
+        13,
+        14,
+        26,
+        27,
+        49,
+        50,
+        99,
+        100
+      ],
+      "matching": [
+        1,
+        13
+      ]
+    },
+    {
+      "length": "standard",
+      "input": [
+        1,
+        13,
+        14,
+        26,
+        27,
+        49,
+        50,
+        99,
+        100
+      ],
+      "matching": [
+        14,
+        26
+      ]
+    },
+    {
+      "length": "medium",
+      "input": [
+        1,
+        13,
+        14,
+        26,
+        27,
+        49,
+        50,
+        99,
+        100
+      ],
+      "matching": [
+        27,
+        49
+      ]
+    },
+    {
+      "length": "long",
+      "input": [
+        1,
+        13,
+        14,
+        26,
+        27,
+        49,
+        50,
+        99,
+        100
+      ],
+      "matching": [
+        50,
+        99
+      ]
+    },
+    {
+      "length": "very-long",
+      "input": [
+        1,
+        13,
+        14,
+        26,
+        27,
+        49,
+        50,
+        99,
+        100
+      ],
+      "matching": [
+        100
+      ]
+    }
+  ],
+  "cooldown": {
+    "now": 1796947200000,
+    "until": {
+      "41": 1796947200000,
+      "42": 1796947200001,
+      "43": 1797552000000,
+      "44": 1797552000001
+    },
+    "expected": {
+      "42": 1796947200001,
+      "43": 1797552000000
+    }
+  },
+  "unlock": [
+    {
+      "count": 49,
+      "expected": false
+    },
+    {
+      "count": 50,
+      "expected": true
+    }
+  ]
+}

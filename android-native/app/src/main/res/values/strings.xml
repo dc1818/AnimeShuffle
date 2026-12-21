@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Anime Shuffle</string>
+    <style name="Theme.AnimeShuffle" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#101827</item>
+        <item name="android:statusBarColor">#101827</item>
+        <item name="android:navigationBarColor">#101827</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
