@@ -21,8 +21,12 @@ The preview variants have independent local storage and debug signing. The live 
 
 ## Mobile layout and controls
 
-The 0.3.0 preview uses a compact card on short screens and wraps navigation at larger font scales. Swipe anywhere in the artwork area. Left records Good, right records Bad, up saves to Watchlist and down records Won’t watch. Settings can turn swiping off. Tap the artwork to see trailer links. These open externally in YouTube or the default browser.
+In 0.4.0, Discover keeps the poster, four reactions, Undo and Skip in one screen. Settings is the last bottom tab. Tap Trailer to see links that open externally in YouTube or the default browser.
+
+Swipe anywhere between the header and bottom navigation, including over a button. Left records Good, right records Bad, up saves to Watchlist and down records Won’t watch. A directional drag of 16 dp previews the choice. From 72 dp, release to confirm. Slide back below that distance to cancel. Settings can turn swiping off.
+
+On first use the guide demonstrates all four directions and disappears automatically. Tap Swipe guide to replay it. A tap dismisses the animation, and a swipe can record a reaction immediately. Android 12 and later blur and dim the full app behind the guide. Earlier versions use a darker overlay.
 
 The live Watchlist supports search by original or English title, format filtering, ordering by date saved, title or episode count, and JSON transfer. Export includes every saved title even when filters are active. Imported entries outside the cached catalog have limited metadata. The details dialog loads synopsis, attributes, trailers and images from the public service.
 
-The live catalog uses the public popular endpoint and initial content exclusions. Account and MyAnimeList connections, personalized ranking, broader viewing preferences, embedded playback and release signing remain open.
+The live catalog uses the public popular endpoint and initial content exclusions. Account and MyAnimeList connections, personalized ranking, broader viewing preferences and embedded playback remain open. The release bundle uses package `com.animeshuffle.app` and version code 4. Sign it outside the repository with the existing upload key.

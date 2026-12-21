@@ -1,23 +1,22 @@
 package com.animeshuffle.app
 
 import androidx.core.content.edit
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -29,20 +28,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,8 +50,6 @@ import androidx.navigation.compose.rememberNavController
 import com.animeshuffle.app.data.ImportedTitle
 import com.animeshuffle.app.data.WatchlistBackup
 import com.animeshuffle.app.domain.AnimeSummary
-import com.animeshuffle.app.domain.Reaction
-import com.animeshuffle.app.domain.swipeChoice
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -82,7 +75,6 @@ fun AnimeShuffleTheme(content: @Composable () -> Unit) {
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -92,335 +84,169 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
     var swiping by remember { mutableStateOf(preferences.getBoolean("swipe", true)) }
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route ?: "discover"
-    var showSettings by rememberSaveable { mutableStateOf(false) }
     var initialTab by rememberSaveable { mutableStateOf("Synopsis") }
     fun showAnime(anime: AnimeSummary, tab: String) {
         initialTab = tab
         viewModel.details(anime)
     }
-    Scaffold(
-        topBar = {
-            Surface(color = HeaderColor) {
-                Column(Modifier.statusBarsPadding().fillMaxWidth().padding(horizontal = 12.dp)) {
-                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Image(painterResource(R.drawable.brand_logo), contentDescription = null, Modifier.size(44.dp, 36.dp), contentScale = ContentScale.Fit)
+    val tabs = listOf(
+        Triple("discover", "Discover", R.drawable.ic_shuffle),
+        Triple("watchlist", "Watchlist", R.drawable.ic_bookmark),
+        Triple("recommendations", "For you", R.drawable.ic_spark),
+        Triple("settings", "Settings", R.drawable.ic_gear),
+    )
+    val count = state.reactions.size
+    var guide by remember { mutableStateOf(false) }
+    val cardReady = state.ready && state.current != null && state.detail == null
+    LaunchedEffect(route, cardReady) {
+        if (route != "discover" || !cardReady) {
+            guide = false
+        } else if (!preferences.getBoolean("discover-guide-shown", false)) {
+            preferences.edit { putBoolean("discover-guide-shown", true) }
+            guide = swiping
+        }
+    }
+    // Absorb the initial press on obscured controls. Discover still tracks the
+    // pointer through release so a real swipe can interrupt the demonstration.
+    Box(Modifier.fillMaxSize().pointerInput(Unit) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            if (guide) {
+                down.consume()
+                guide = false
+            }
+        }
+    }) {
+        Scaffold(
+            modifier = if (guide) Modifier.blur(7.dp) else Modifier,
+            topBar = {
+                Surface(color = HeaderColor) {
+                    Row(Modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 50.dp).padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Image(painterResource(R.drawable.brand_logo), contentDescription = null,
+                            modifier = Modifier.size(40.dp, 34.dp), contentScale = ContentScale.Fit)
                         Text(buildAnnotatedString {
                             append("Anime ")
                             withStyle(SpanStyle(color = AccentColor)) { append("Shuffle") }
-                        }, fontSize = 19.sp, lineHeight = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
-                        IconButton(onClick = { showSettings = true }) {
-                            Box(Modifier.size(36.dp).border(1.dp, LineColor, RoundedCornerShape(50)),
-                                contentAlignment = Alignment.Center) {
-                                WebsiteIcon(R.drawable.ic_link, "Account and MyAnimeList", AccentColor, 18)
+                        }, fontSize = 19.sp, lineHeight = 21.sp, fontWeight = FontWeight.ExtraBold,
+                            modifier = Modifier.weight(1f).padding(start = 4.dp), letterSpacing = (-.45).sp)
+                        Surface(color = Color(0xFF142A3A), shape = RoundedCornerShape(50), border = BorderStroke(1.dp, LineColor)) {
+                            Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                                WebsiteIcon(R.drawable.ic_shuffle, null, AccentColor, 16)
+                                Text(if (count == 1) "1 reaction" else "$count reactions",
+                                    color = Color(0xFFD2E8F3), fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
-                        IconButton(onClick = { showSettings = true }) {
-                            WebsiteIcon(R.drawable.ic_settings, "Settings", AccentColor, 22)
-                        }
                     }
-                    val largeText = LocalDensity.current.fontScale > 1.15f
-                    FlowRow(Modifier.fillMaxWidth(), maxItemsInEachRow = if (largeText) 2 else 3,
-                        horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                        listOf("discover" to "Discover", "watchlist" to "Watchlist", "recommendations" to "Recommendations").forEach { (destination, label) ->
-                            val selected = route == destination
-                            val shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
-                            Box(
-                                Modifier.weight(if (destination == "recommendations") 1.5f else 1f)
-                                    .heightIn(min = 40.dp)
-                                    .clip(shape)
-                                    .background(if (selected) Color(0xFF193643) else Color.Transparent)
-                                    .border(1.dp, if (selected) Color(0xFF26748D) else Color.Transparent, shape)
-                                    .selectable(selected = selected, onClick = {
-                                        if (route != destination) nav.navigate(destination) {
+                }
+            },
+            bottomBar = {
+                Column {
+                    HorizontalDivider(thickness = 1.5.dp, color = Color(0xFF405B6F))
+                    NavigationBar(containerColor = Color(0xFF112332), tonalElevation = 0.dp) {
+                        tabs.forEach { (destination, label, icon) ->
+                            NavigationBarItem(
+                                selected = route == destination, modifier = Modifier.testTag(destination),
+                                onClick = {
+                                    if (route != destination) {
+                                        if (destination == "discover") nav.popBackStack("discover", false)
+                                        else nav.navigate(destination) {
                                             popUpTo("discover") { saveState = true }
                                             launchSingleTop = true
                                             restoreState = true
                                         }
-                                    }).testTag(destination),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text(label, fontSize = 11.5.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold,
-                                        color = if (selected) Color(0xFFF4FBFF) else Color(0xFFBFCAD8))
-                                    if (destination == "watchlist" && state.watchlist.isNotEmpty()) {
-                                        Text(state.watchlist.size.toString(), fontSize = 10.sp, lineHeight = 13.sp, color = AccentColor)
                                     }
-                                }
+                                },
+                                icon = {
+                                    BadgedBox(badge = {
+                                        if (destination == "watchlist" && state.watchlist.isNotEmpty()) {
+                                            Badge(containerColor = AccentColor, contentColor = HeaderColor) {
+                                                Text(state.watchlist.size.toString())
+                                            }
+                                        }
+                                    }) { WebsiteIcon(icon, null, LocalContentColor.current, 23) }
+                                },
+                                label = {
+                                    val fontScale = LocalDensity.current.fontScale
+                                    Text(label, fontSize = (if (fontScale > 1.18f) 10 else 12).sp, lineHeight = 15.sp,
+                                        letterSpacing = 0.sp, fontWeight = FontWeight.SemiBold)
+                                },
+                                colors = NavigationBarItemDefaults.colors(selectedIconColor = AccentColor,
+                                    selectedTextColor = Color.White, indicatorColor = Color(0xFF245167),
+                                    unselectedIconColor = MutedColor, unselectedTextColor = MutedColor),
+                            )
+                        }
+                    }
+                }
+            },
+        ) { padding ->
+            Box(Modifier.fillMaxSize().padding(padding)) {
+                Image(painterResource(R.drawable.twilight_riverside), contentDescription = null,
+                    contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                Box(Modifier.fillMaxSize().background(CanvasColor.copy(alpha = .37f)))
+                NavHost(navController = nav, startDestination = "discover", modifier = Modifier.fillMaxSize()) {
+                    composable("discover") {
+                        DiscoverScreen(state, viewModel::react, viewModel::undo, viewModel::initialize,
+                            viewModel::skip, viewModel::loadMore, swiping, { guide = true }, ::showAnime)
+                    }
+                    composable("watchlist") {
+                        WatchlistScreen(state, viewModel::undo, ::showAnime, viewModel::importWatchlist)
+                    }
+                    composable("settings") {
+                        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            Text("Settings", fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                            HorizontalDivider(color = LineColor)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("Swipe in Discover", Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                                Switch(checked = swiping, onCheckedChange = { value ->
+                                    swiping = value
+                                    preferences.edit { putBoolean("swipe", value) }
+                                })
+                            }
+                            Text("Start anywhere between the header and bottom tabs, even over a button. Tap a button to use it. Tap Swipe guide in Discover to see all four gestures.",
+                                fontSize = 14.sp, lineHeight = 21.sp, color = MutedColor)
+                            HorizontalDivider(color = LineColor)
+                            Text("Account & MyAnimeList", fontWeight = FontWeight.Bold, color = AccentColor)
+                            Text("Your choices stay on this device. Account and MyAnimeList sync are unavailable in this preview.",
+                                fontSize = 14.sp, lineHeight = 21.sp, color = MutedColor)
+                            if (!BuildCatalog.isFixture) Text("Use Import / export in Watchlist to transfer a JSON backup.",
+                                fontSize = 14.sp, lineHeight = 21.sp, color = MutedColor)
+                        }
+                    }
+                    composable("recommendations") {
+                        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 20.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("KEEP DISCOVERING", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MutedColor, letterSpacing = 1.sp)
+                            Text(if (count < 50) "Your recommendations are getting closer" else "You’ve reached 50 reactions",
+                                fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("Good, Bad, Would watch and Won’t watch all count. Personalized picks aren’t available in this preview yet.",
+                                fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
+                            Text(if (count < 50) "$count / 50 reactions · ${50 - count} to go" else "$count reactions",
+                                fontWeight = FontWeight.Bold)
+                            Button(onClick = { nav.popBackStack("discover", false) }, shape = RoundedCornerShape(10.dp)) {
+                                Text("Continue discovering", fontWeight = FontWeight.Bold)
                             }
                         }
                     }
                 }
             }
-        },
-    ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
-            Image(painterResource(R.drawable.twilight_riverside), contentDescription = null,
-                contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            Box(Modifier.fillMaxSize().background(CanvasColor.copy(alpha = .37f)))
-            NavHost(navController = nav, startDestination = "discover", modifier = Modifier.fillMaxSize()) {
-                composable("discover") {
-                    DiscoverScreen(state, viewModel::react, viewModel::undo, viewModel::initialize,
-                        viewModel::skip, viewModel::loadMore, swiping, ::showAnime)
-                }
-                composable("watchlist") {
-                    WatchlistScreen(state, viewModel::undo, ::showAnime, viewModel::importWatchlist)
-                }
-                composable("recommendations") {
-                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val count = state.reactions.size
-                        Text("KEEP DISCOVERING", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MutedColor, letterSpacing = 1.sp)
-                        Text(if (count < 50) "Your recommendations are getting closer" else "You’ve reached 50 reactions",
-                            fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("Good, Bad, Would watch and Won’t watch all count. Personalized picks aren’t available in this preview yet.",
-                            fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
-                        Text(if (count < 50) "$count / 50 reactions · ${50 - count} to go" else "$count reactions",
-                            fontWeight = FontWeight.Bold)
-                        Button(onClick = { nav.popBackStack("discover", false) }, shape = RoundedCornerShape(10.dp)) {
-                            Text("Continue discovering", fontWeight = FontWeight.Bold)
-                        }
-                    }
+        }
+        if (guide) {
+            BackHandler { guide = false }
+            // Compose ignores blur before Android 12. Use a darker scrim there.
+            val shade = if (android.os.Build.VERSION.SDK_INT >= 31) Color(0xB0061320) else Color(0xCD061320)
+            Box(Modifier.fillMaxSize().background(shade).systemBarsPadding(),
+                contentAlignment = Alignment.Center) {
+                SwipeDemo(Modifier.fillMaxWidth().heightIn(max = 300.dp).padding(vertical = 12.dp)) {
+                    guide = false
                 }
             }
         }
     }
     state.detail?.let { anime ->
         key(anime.id) { AnimeDialog(anime, initialTab, viewModel::closeDetails) }
-    }
-    if (showSettings) {
-        Dialog(onDismissRequest = { showSettings = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            Surface(Modifier.widthIn(max = 520.dp).fillMaxWidth(.96f), shape = RoundedCornerShape(10.dp),
-                color = PanelColor, border = BorderStroke(1.dp, LineColor)) {
-                Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Settings", Modifier.weight(1f), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
-                        IconButton(onClick = { showSettings = false }) { WebsiteIcon(R.drawable.ic_close, "Close", MutedColor, 18) }
-                    }
-                    HorizontalDivider(color = LineColor)
-                    Text("Account & MyAnimeList", fontWeight = FontWeight.Bold, color = AccentColor)
-                    Text("Your choices stay on this device. Account and MyAnimeList sync are unavailable in this preview.",
-                        fontSize = 14.sp, lineHeight = 21.sp, color = MutedColor)
-                    if (!BuildCatalog.isFixture) Text("Use Import / export in Watchlist to transfer a JSON backup.",
-                        fontSize = 14.sp, lineHeight = 21.sp, color = MutedColor)
-                    HorizontalDivider(color = LineColor)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Swipe on artwork", Modifier.weight(1f), fontWeight = FontWeight.Bold)
-                        Switch(checked = swiping, onCheckedChange = {
-                            swiping = it
-                            preferences.edit { putBoolean("swipe", swiping) }
-                        })
-                    }
-                    Text("Left · Good     Right · Bad\nUp · Would watch     Down · Won’t watch",
-                        fontSize = 14.sp, lineHeight = 22.sp, color = MutedColor)
-                    Button(onClick = { showSettings = false }, shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.align(Alignment.End)) { Text("Done") }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-@OptIn(ExperimentalLayoutApi::class)
-private fun DiscoverScreen(
-    state: ShuffleState,
-    onReact: (Long, Reaction) -> Unit,
-    onUndo: () -> Unit,
-    onRetry: () -> Unit,
-    onSkip: (Long) -> Unit,
-    onLoadMore: () -> Unit,
-    swiping: Boolean,
-    onDetails: (AnimeSummary, String) -> Unit,
-) {
-    val anime = state.current
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val short = maxHeight < 660.dp
-        val lines = when {
-            maxHeight < 580.dp -> 2
-            short -> 3
-            else -> 5
-        }
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            FlowRow(Modifier.fillMaxWidth().heightIn(min = 30.dp), horizontalArrangement = Arrangement.Center,
-                verticalArrangement = Arrangement.Center) {
-                Row(Modifier.border(1.dp, Color(0xFF49788A), RoundedCornerShape(20.dp))
-                    .padding(horizontal = 8.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                    WebsiteIcon(R.drawable.ic_shuffle, null, AccentColor, 16)
-                    Spacer(Modifier.width(6.dp))
-                    Text(if (BuildCatalog.isFixture) "Offline preview" else "Getting to know your taste",
-                        color = AccentColor, fontSize = 11.sp, lineHeight = 15.sp, fontWeight = FontWeight.Bold)
-                }
-                Text(if (state.reactions.size == 1) "1 reaction" else "${state.reactions.size} reactions",
-                    modifier = Modifier.padding(start = 6.dp, top = 5.dp), color = MutedColor, fontSize = 11.sp, lineHeight = 15.sp)
-            }
-            when {
-                !state.ready -> {
-                    if (state.busy) CircularProgressIndicator()
-                    else Button(onClick = onRetry) { Text("Retry") }
-                }
-                anime == null -> {
-                    if (state.catalogBusy) CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
-                    else {
-                        Text(state.catalogMessage ?: if (BuildCatalog.isFixture) "You’ve reached the end of the preview catalog."
-                            else "No eligible titles on this page.", color = MutedColor)
-                        if (!BuildCatalog.isFixture && state.nextOffset != null) Button(onClick = onLoadMore) {
-                            Text(if (state.catalogMessage != null) "Retry" else "Load more titles")
-                        }
-                    }
-                }
-                else -> key(anime.id) {
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = PanelColor),
-                        shape = RoundedCornerShape(16.dp),
-                        border = BorderStroke(1.dp, LineColor),
-                    ) {
-                        Column(Modifier.fillMaxWidth()) {
-                            Poster(anime, !state.busy, swiping, short, { onDetails(anime, "Trailers") }) { onReact(anime.id, it) }
-                            Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-                                verticalArrangement = Arrangement.spacedBy(if (short) 1.dp else 5.dp)) {
-                                TitleBlock(anime)
-                                Text(facts(anime), color = MutedColor, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold)
-                                TagRows(anime, compact = true)
-                                Text(anime.synopsis.ifBlank { "Synopsis unavailable." }, color = Color(0xFFD0DBE4),
-                                    modifier = Modifier.padding(vertical = if (short) 3.dp else 6.dp), fontSize = 14.sp, lineHeight = 21.sp,
-                                    maxLines = lines, overflow = TextOverflow.Ellipsis)
-                                OutlinedButton(onClick = { onDetails(anime, "Synopsis") }, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
-                                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFF112733)),
-                                    shape = RoundedCornerShape(8.dp), border = BorderStroke(1.dp, Color(0xFF526F80))) {
-                                    WebsiteIcon(R.drawable.ic_info, null, AccentColor, 18)
-                                    Spacer(Modifier.width(6.dp))
-                                    Text("More details", fontSize = 13.sp, color = AccentColor, fontWeight = FontWeight.Bold)
-                                    Spacer(Modifier.width(6.dp))
-                                    WebsiteIcon(R.drawable.ic_chevron, null, AccentColor, 16)
-                                }
-                                val seenEnabled = !state.busy && anime.status != "not_yet_aired"
-                                Text("Seen it", color = MutedColor, fontSize = 11.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold)
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    ReactionButton(Reaction.Good, seenEnabled, Modifier.weight(1f)) { onReact(anime.id, Reaction.Good) }
-                                    ReactionButton(Reaction.Bad, seenEnabled, Modifier.weight(1f)) { onReact(anime.id, Reaction.Bad) }
-                                }
-                                Text("Not seen it", color = MutedColor, fontSize = 11.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold)
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    ReactionButton(Reaction.Watch, !state.busy, Modifier.weight(1f)) { onReact(anime.id, Reaction.Watch) }
-                                    ReactionButton(Reaction.Nope, !state.busy, Modifier.weight(1f)) { onReact(anime.id, Reaction.Nope) }
-                                }
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    SecondaryButton("Undo", R.drawable.ic_undo, state.canUndo && !state.busy, Modifier.weight(1f), onUndo)
-                                    SecondaryButton("Skip", R.drawable.ic_skip, !state.busy, Modifier.weight(1f)) { onSkip(anime.id) }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(state.message.orEmpty(), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (anime == null) TextButton(onClick = onUndo, enabled = state.canUndo && !state.busy) { Text("Undo") }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Poster(anime: AnimeSummary, enabled: Boolean, swiping: Boolean, short: Boolean, onPlay: () -> Unit, onReact: (Reaction) -> Unit) {
-    var drag by remember { mutableStateOf(Offset.Zero) }
-    var stamp by remember { mutableStateOf<Reaction?>(null) }
-    val latestReact by rememberUpdatedState(onReact)
-    val colors = listOf(
-        listOf(Color(0xFF354C70), Color(0xFF758EAF)),
-        listOf(Color(0xFF62465C), Color(0xFFB17172)),
-        listOf(Color(0xFF31575D), Color(0xFF73A8A3)),
-    )
-    Box(
-        Modifier.height(if (short) 100.dp else 150.dp).fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Color(0xFF415864), Color(0xFF132935))))
-            .then(if (anime.image == null) Modifier.background(Brush.verticalGradient(colors[(anime.id % colors.size).toInt()])) else Modifier)
-            .testTag("poster")
-            .then(if (BuildCatalog.isFixture) Modifier else Modifier.clickable(enabled = enabled,
-                role = Role.Button, onClickLabel = "Show trailers", onClick = onPlay))
-            .pointerInput(anime.id, enabled, swiping) {
-                if (!enabled || !swiping) return@pointerInput
-                val threshold = 72.dp.toPx()
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    var cancelled = false
-                    drag = Offset.Zero
-                    stamp = null
-                    try {
-                        do {
-                            val event = awaitPointerEvent()
-                            val pointer = event.changes.firstOrNull { it.id == down.id } ?: break
-                            if (event.changes.any { it.id != down.id && it.pressed } || pointer.isConsumed) {
-                                cancelled = true
-                            }
-                            if (!cancelled) {
-                                drag = pointer.position - down.position
-                                stamp = swipeChoice(drag.x, drag.y, threshold)
-                                if (drag.getDistance() > viewConfiguration.touchSlop) pointer.consume()
-                            }
-                        } while (pointer.pressed)
-                        if (!cancelled) stamp?.let(latestReact)
-                    } finally {
-                        drag = Offset.Zero
-                        stamp = null
-                    }
-                }
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        if (anime.image != null) AsyncImage(model = anime.image, contentDescription = anime.title,
-            contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
-        else Text(anime.title, modifier = Modifier.padding(12.dp), color = Color.White,
-            style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold)
-        if (!BuildCatalog.isFixture && stamp == null) {
-            Box(Modifier.size(54.dp).clip(RoundedCornerShape(50)).background(Color(0xB30A1621))
-                .border(1.dp, Color(0x88CAE4F1), RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
-                WebsiteIcon(R.drawable.ic_play, null, Color.White, 26)
-            }
-        }
-        stamp?.let {
-            Surface(color = Color(0xEB0C161F), shape = RoundedCornerShape(8.dp)) {
-                Text(it.label, color = Color.White, modifier = Modifier.padding(8.dp), fontWeight = FontWeight.Bold)
-            }
-        }
-    }
-}
-
-@Composable
-private fun ReactionButton(reaction: Reaction, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val color = when (reaction) {
-        Reaction.Good -> Color(0xFF68EDB4)
-        Reaction.Bad -> Color(0xFFFF798E)
-        Reaction.Watch -> Color(0xFF67CAFA)
-        Reaction.Nope -> Color(0xFFC7A4F2)
-    }
-    val icon = when (reaction) {
-        Reaction.Good -> R.drawable.ic_thumbup
-        Reaction.Bad -> R.drawable.ic_thumbdown
-        Reaction.Watch -> R.drawable.ic_bookmark
-        Reaction.Nope -> R.drawable.ic_ban
-    }
-    Button(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = 44.dp),
-        shape = RoundedCornerShape(10.dp), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = Color(0xFF082033))) {
-        WebsiteIcon(icon, null, LocalContentColor.current, 20)
-        Spacer(Modifier.width(5.dp))
-        Text(reaction.label, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-private fun SecondaryButton(label: String, icon: Int, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = 42.dp),
-        shape = RoundedCornerShape(8.dp), border = BorderStroke(1.dp, LineColor),
-        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 5.dp),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFF152632), contentColor = Color(0xFFEFF4F8))) {
-        WebsiteIcon(icon, null, LocalContentColor.current, 18)
-        Spacer(Modifier.width(6.dp))
-        Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
