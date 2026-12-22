@@ -175,7 +175,8 @@ internal fun DiscoverScreen(
         notice = null
     }
     BoxWithConstraints(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }.then(gestures).clipToBounds().testTag("discover-panel")) {
-        val landscape = maxWidth > maxHeight && maxHeight < 380.dp
+        // Scaffold insets can leave a short portrait phone wider than its content height.
+        val landscape = maxWidth >= 460.dp && maxWidth > maxHeight * 1.2f
         val compact = maxHeight < 530.dp || maxWidth < 355.dp
         val gap = if (compact) 8.dp else 13.dp
         val controls = @Composable { modifier: Modifier ->
@@ -266,6 +267,7 @@ private fun DiscoverPoster(
         }
         val tiny = maxHeight < 285.dp
         val narrow = maxWidth < 325.dp
+        val tight = maxWidth < 270.dp
         val enlarged = LocalDensity.current.fontScale > 1.2f
         val footer = if (tiny) 40.dp else if (enlarged) 84.dp else 70.dp
         if (anime.image != null) {
@@ -282,7 +284,7 @@ private fun DiscoverPoster(
                 horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                 WebsiteIcon(R.drawable.ic_shuffle, null, AccentColor, 15)
                 Text(when {
-                    (narrow || enlarged) && (reactionCount > 999 || enlarged) -> reactionCount.toString()
+                    tight || enlarged || (narrow && reactionCount > 999) -> reactionCount.toString()
                     reactionCount == 1 -> "1 reaction"
                     else -> "$reactionCount reactions"
                 },
@@ -310,7 +312,7 @@ private fun DiscoverPoster(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { details("Synopsis") },
                     verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (enlarged) "Details" else "More details", fontWeight = FontWeight.Bold,
+                    Text(if (tight || enlarged) "Details" else "More details", fontWeight = FontWeight.Bold,
                         color = AccentColor, fontSize = 14.sp, letterSpacing = 0.sp)
                     WebsiteIcon(R.drawable.ic_chevron, null, AccentColor, 16)
                 }

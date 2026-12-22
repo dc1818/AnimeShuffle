@@ -95,6 +95,7 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
         Triple("recommendations", "For you", R.drawable.ic_spark),
         Triple("settings", "Settings", R.drawable.ic_gear),
     )
+    val additions = watchlistBadge(preferences, state, route == "watchlist")
     val profileName = state.account?.name ?: "Guest"
     val layer = remember { ChoiceOverlay() }
     val feedback = if (route == "discover") {
@@ -187,9 +188,9 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
                                 },
                                 icon = {
                                     BadgedBox(badge = {
-                                        if (destination == "watchlist" && state.watchlist.isNotEmpty()) {
+                                        if (destination == "watchlist" && additions > 0) {
                                             Badge(containerColor = AccentColor, contentColor = HeaderColor) {
-                                                Text(state.watchlist.size.toString())
+                                                Text(additions.toString(), Modifier.testTag("watchlist-additions"))
                                             }
                                         }
                                     }) { WebsiteIcon(icon, null, LocalContentColor.current, 23) }
