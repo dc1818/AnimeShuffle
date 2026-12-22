@@ -111,10 +111,18 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
         }
     }
     val feedback = if (route == "discover") layer.preview ?: confirmed else null
-    var interests by remember { mutableStateOf(preferences.getStringSet("interests", emptySet()).orEmpty().toSet()) }
-    val taste = remember(state.reactions,state.titles,interests) { tasteScores(state, interests) }
+    val interestsKey = if(state.account == null) "interests" else "interests:"+state.profileKey
+    var interests by remember(interestsKey) { mutableStateOf(preferences.getStringSet(interestsKey, emptySet()).orEmpty().toSet()) }
+    val taste = remember(state.reactions,state.titles,state.accountTitles,interests,state.cloudGenres) { tasteScores(state, interests + state.cloudGenres) }
     var guide by remember { mutableStateOf(false) }
     var openPreferences by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(state.showAccount) {
+        if (state.showAccount) {
+            openPreferences = false
+            if (route != "settings") nav.navigate("settings") { popUpTo("discover") }
+            viewModel.accountShown()
+        }
+    }
     val cardReady = state.ready && state.current != null && state.detail == null
     LaunchedEffect(route, cardReady) {
         if (route != "discover" || !cardReady) {
@@ -210,7 +218,7 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
                             viewModel::skip, viewModel::loadMore, layer, swiping, { guide = true }, ::showAnime)
                     }
                     composable("watchlist") {
-                        WatchlistScreen(state, taste, viewModel::undo, ::showAnime, viewModel::importWatchlist)
+                        key(state.profileKey) { WatchlistScreen(state, taste, viewModel::undo, ::showAnime, viewModel::importWatchlist) }
                     }
                     composable("settings") {
                         SettingsHome(state, swiping, { value ->
@@ -218,8 +226,8 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
                             preferences.edit { putBoolean("swipe", value) }
                         }, interests, { value ->
                             interests = value
-                            preferences.edit { putStringSet("interests", value) }
-                        }, ::showAnime, { nav.popBackStack("discover",false) }, openPreferences)
+                            preferences.edit { putStringSet(interestsKey, value) }
+                        }, ::showAnime, { nav.popBackStack("discover",false) }, openPreferences, viewModel)
                         LaunchedEffect(Unit) { openPreferences = false }
                     }
                     composable("recommendations") {
@@ -308,7 +316,9 @@ private fun WatchlistScreen(state: ShuffleState, taste: Map<String,Int>, onUndo:
     var format by rememberSaveable { mutableStateOf("") }
     var sorting by remember { mutableStateOf(false) }
     var filtering by remember { mutableStateOf(false) }
-    val catalog = remember(state.titles) { state.titles.associateBy { it.id } }
+    val catalog = remember(state.titles,state.accountTitles,state.mal.titles) {
+        (state.accountTitles + state.mal.titles + state.titles).associateBy { it.id }
+    }
     val titles = remember(rows, catalog) {
         rows.map { row -> catalog[row.animeId] ?: AnimeSummary(row.animeId, row.title, row.format, row.episodes, row.status, "", .72f) }
     }
@@ -332,7 +342,10 @@ private fun WatchlistScreen(state: ShuffleState, taste: Map<String,Int>, onUndo:
         item {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Watchlist", fontSize = 24.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold)
-                Text(if (ready) "Your saved anime on this device." else "Opening local storage…",
+                Text(when { !ready -> "Opening local storage…"
+                    state.account?.linked == true -> "Anime Shuffle saves and MyAnimeList plans"
+                    state.account != null -> "Your Anime Shuffle saves"
+                    else -> "Your saved anime on this device." },
                     fontSize = 13.sp, lineHeight = 18.sp, color = MutedColor)
                 Text("Search your watchlist", Modifier.padding(top = 6.dp), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = MutedColor)
                 BasicTextField(value = search, onValueChange = { search = it }, singleLine = true,
@@ -431,7 +444,7 @@ private fun WatchlistScreen(state: ShuffleState, taste: Map<String,Int>, onUndo:
                     }
                     HorizontalDivider(color = LineColor)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Anime Shuffle", modifier = Modifier.background(Color(0xFF203948), RoundedCornerShape(4.dp))
+                        Text(if(anime.id in state.mal.statuses) "MyAnimeList" else "Anime Shuffle", modifier = Modifier.background(Color(0xFF203948), RoundedCornerShape(4.dp))
                             .padding(horizontal = 6.dp, vertical = 3.dp), color = AccentColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.weight(1f))
                         OutlinedButton(onClick = { onDetails(anime, "Synopsis") }, shape = shape, border = border, colors = buttonColors,

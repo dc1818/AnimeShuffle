@@ -25,7 +25,7 @@ internal fun AnimeSummary.tags() = genres.split(" · ").filter(String::isNotBlan
 
 internal fun tasteScores(state: ShuffleState, interests: Set<String>): Map<String,Int> {
     val scores = interests.associateWith { 6 }.toMutableMap()
-    val catalog = state.titles.associateBy { it.id }
+    val catalog = (state.accountTitles + state.titles).associateBy { it.id }
     state.reactions.forEach { row ->
         val weight = when (row.action) {
             "good" -> 3
@@ -60,7 +60,7 @@ private fun Cover(title: AnimeSummary, width: Int = 56) {
 @Composable
 internal fun SettingsHome(state: ShuffleState, swiping:Boolean, setSwipe:(Boolean)->Unit,
     interests:Set<String>, setInterests:(Set<String>)->Unit, details:(AnimeSummary,String)->Unit, done:()->Unit,
-    openPreferences: Boolean) {
+    openPreferences: Boolean, vm: ShuffleViewModel) {
     val account = "Account & MyAnimeList"
     val prefs = "Viewing preferences"
     var section by rememberSaveable { mutableStateOf(if (openPreferences) prefs else account) }
@@ -69,12 +69,14 @@ internal fun SettingsHome(state: ShuffleState, swiping:Boolean, setSwipe:(Boolea
     val uri = LocalUriHandler.current
     BackHandler(section != account) { section = account }
     if (section == "Profile") {
-        val titles = remember(state.titles) { state.titles.associateBy { it.id } }
+        val titles = remember(state.titles,state.accountTitles,state.mal.titles) {
+            (state.accountTitles + state.mal.titles + state.titles).associateBy { it.id }
+        }
         LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(14.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
             item { TextButton(onClick={section=account}) { Text("← Settings") } }
-            item { ProfileEntry(count,state.watchlist.size,null) }
+            item { ProfileEntry(state.account?.name ?: "Guest",count,state.watchlist.size,null) }
             for ((action,label) in listOf("good" to "The different sides of your taste","watch" to "Curious about")) {
-                val shows = state.reactions.filter { it.action==action }.mapNotNull { titles[it.animeId] }
+                val shows = (if(action=="watch") state.watchlist else state.reactions.filter { it.action==action }).mapNotNull { titles[it.animeId] }
                 val groups = shows.flatMap { a -> a.tags().map { it to a } }.groupBy({it.first},{it.second})
                     .entries.sortedByDescending { it.value.size }.take(6)
                 item { Heading(label) }
@@ -123,13 +125,9 @@ internal fun SettingsHome(state: ShuffleState, swiping:Boolean, setSwipe:(Boolea
                 verticalArrangement=Arrangement.spacedBy(14.dp)) {
                 when(section) {
                     account -> {
-                        ProfileEntry(count,state.watchlist.size) { section="Profile" }
+                        ProfileEntry(state.account?.name ?: "Guest",count,state.watchlist.size) { section="Profile" }
                         Heading(account)
-                        Text("Guest account",fontWeight=FontWeight.Bold)
-                        Text("Your profile and reactions stay on this device. Sign-in and MyAnimeList sync are unavailable in this release.",color=MutedColor)
-                        HorizontalDivider(color=LineColor)
-                        Text("MyAnimeList",fontWeight=FontWeight.Bold)
-                        Text("Use Import / export in Watchlist for JSON backups. Open any anime’s details for its MyAnimeList link.",color=MutedColor)
+                        AccountControls(state, vm)
                         OutlinedButton(onClick={section=prefs},modifier=Modifier.fillMaxWidth()) { Text(prefs) }
                     }
                     prefs -> {
@@ -167,22 +165,22 @@ internal fun SettingsHome(state: ShuffleState, swiping:Boolean, setSwipe:(Boolea
             }
         }
         Row(Modifier.fillMaxWidth().background(PanelColor).padding(horizontal=14.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
-            Text("Saved on this device",Modifier.weight(1f),color=MutedColor,fontSize=12.sp)
+            Text(if(section==account) state.account?.name ?: "Guest" else "Saved on this device",Modifier.weight(1f),color=MutedColor,fontSize=12.sp)
             Button(onClick={if(section!=account) section=account else done()},shape=RoundedCornerShape(8.dp)) { Text("Done") }
         }
     }
 }
 
 @Composable
-private fun ProfileEntry(count:Int, saved:Int, open:(()->Unit)?) {
+private fun ProfileEntry(name:String, count:Int, saved:Int, open:(()->Unit)?) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Brush.linearGradient(listOf(Color(0xFF1C4051),Color(0xFF102637))))
         .then(if(open!=null) Modifier.clickable(onClick=open) else Modifier).padding(14.dp),
         verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(12.dp)) {
         Box(Modifier.size(46.dp).background(AccentColor,CircleShape),contentAlignment=Alignment.Center) {
-            Text("GU",color=HeaderColor,fontWeight=FontWeight.ExtraBold)
+            Text(name.take(2).uppercase(),color=HeaderColor,fontWeight=FontWeight.ExtraBold)
         }
         Column(Modifier.weight(1f)) {
-            Text(if(open!=null) "View profile" else "Guest",fontWeight=FontWeight.Bold)
+            Text(if(open!=null) "View profile" else name,fontWeight=FontWeight.Bold)
             Text("$count reactions · $saved saved",color=MutedColor,fontSize=13.sp)
         }
         if(open!=null) WebsiteIcon(R.drawable.ic_chevron,null,AccentColor,18)

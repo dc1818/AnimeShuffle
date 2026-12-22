@@ -18,12 +18,27 @@ class ReactionRepository(private val database: LocalDatabase) {
 
     fun observe(profile: ProfileKey) = dao.observeReactions(profile.value)
 
+    private suspend fun changed(key: String, id: Long) {
+        if (key.startsWith("account:")) dao.queue(CloudEdit(key, id, UUID.randomUUID().toString()))
+    }
+
+    suspend fun mergeGuest(profile: ProfileKey, rows: List<ReactionRow>) = database.withTransaction {
+        require(profile.value.startsWith("account:"))
+        rows.forEach { row ->
+            if (dao.reaction(profile.value, row.animeId) == null) {
+                dao.upsert(row.copy(profileKey = profile.value))
+                changed(profile.value, row.animeId)
+            }
+        }
+    }
+
     suspend fun importWatchlist(profile: ProfileKey, entries: List<ImportedTitle>): Int = database.withTransaction {
         var imported = 0
         for (entry in entries.distinctBy { it.id }) {
             if (dao.reaction(profile.value, entry.id) != null) continue
             dao.upsert(ReactionRow(profile.value, entry.id, Reaction.Watch.wireValue,
                 entry.addedAt ?: System.currentTimeMillis(), entry.title, entry.format, entry.episodes, entry.status))
+            changed(profile.value, entry.id)
             imported++
         }
         imported
@@ -62,6 +77,7 @@ class ReactionRepository(private val database: LocalDatabase) {
                 anime.title, anime.format, anime.episodes, anime.status,
             )
             dao.upsert(row)
+            changed(profile.value, anime.id)
             Receipt(row, previous)
         }
 
@@ -70,6 +86,7 @@ class ReactionRepository(private val database: LocalDatabase) {
         if (dao.reaction(applied.profileKey, applied.animeId) != applied) return@withTransaction false
         if (receipt.previous == null) dao.delete(applied.profileKey, applied.animeId)
         else dao.upsert(receipt.previous)
+        changed(applied.profileKey, applied.animeId)
         true
     }
 }

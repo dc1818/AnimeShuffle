@@ -10,6 +10,8 @@ class AnimeShuffleApplication : Application() {
     private val database by lazy {
         Room.databaseBuilder(this, LocalDatabase::class.java, "anime-shuffle.db").build()
     }
+    internal val api by lazy { com.animeshuffle.app.data.AccountApi(this) }
+    internal val cloud by lazy { com.animeshuffle.app.data.AccountSync(database,api) }
     val repository by lazy { ReactionRepository(database) }
     val catalog by lazy { PublicCatalog(database.localDao()) }
 }

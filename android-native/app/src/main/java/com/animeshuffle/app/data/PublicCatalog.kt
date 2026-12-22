@@ -55,7 +55,7 @@ class PublicCatalog(private val dao: LocalDao) {
         }
     }
 
-    private fun decodeEntry(entry: JSONObject): AnimeSummary {
+    internal fun decodeEntry(entry: JSONObject): AnimeSummary {
         val genres = entry.optJSONArray("genres") ?: JSONArray()
         val prequels = entry.optJSONArray("prequels") ?: JSONArray()
         val tags = (0 until genres.length()).map { genres.optString(it) }

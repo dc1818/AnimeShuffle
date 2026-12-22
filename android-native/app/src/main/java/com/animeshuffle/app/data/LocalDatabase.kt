@@ -30,6 +30,9 @@ data class ReactionRow(
 @Entity(tableName = "skips", primaryKeys = ["profileKey", "animeId"])
 data class SkipRow(val profileKey: String, val animeId: Long, val until: Long)
 
+@Entity(tableName = "cloud_edits", primaryKeys = ["profileKey", "animeId"])
+data class CloudEdit(val profileKey: String, val animeId: Long, val stamp: String)
+
 @Entity(tableName = "catalog_pages")
 data class CatalogPage(
     @androidx.room.PrimaryKey val offset: Int,
@@ -39,6 +42,21 @@ data class CatalogPage(
 
 @Dao
 interface LocalDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun queue(edit: CloudEdit)
+
+    @Query("SELECT * FROM cloud_edits WHERE profileKey=:key LIMIT 50")
+    suspend fun pending(key: String): List<CloudEdit>
+
+    @Query("DELETE FROM cloud_edits WHERE profileKey=:key AND animeId=:id AND stamp=:stamp")
+    suspend fun acknowledge(key: String, id: Long, stamp: String)
+
+    @Query("DELETE FROM reactions WHERE profileKey=:key")
+    suspend fun clearRows(key: String)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun replaceRows(rows: List<ReactionRow>)
+
     @Query("SELECT * FROM profiles LIMIT 1")
     suspend fun profile(): ProfileRow?
 
@@ -80,8 +98,8 @@ interface LocalDao {
 }
 
 @Database(
-    entities = [ProfileRow::class, ReactionRow::class, SkipRow::class, CatalogPage::class],
-    version = 2, exportSchema = true, autoMigrations = [AutoMigration(from = 1, to = 2)],
+    entities = [ProfileRow::class, ReactionRow::class, SkipRow::class, CatalogPage::class, CloudEdit::class],
+    version = 3, exportSchema = true, autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class LocalDatabase : RoomDatabase() {
     abstract fun localDao(): LocalDao

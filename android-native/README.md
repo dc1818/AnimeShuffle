@@ -21,7 +21,7 @@ The preview variants have independent local storage and debug signing. The live 
 
 ## Mobile layout and controls
 
-In 0.5.0, Discover has a full-width reaction bar with separate outlined Undo and Skip buttons beneath the four reactions. Settings is the last bottom tab. Tap Trailer to see links that open externally in YouTube or the default browser.
+In 0.6.0, Discover has a full-width reaction bar with separate outlined Undo and Skip buttons beneath the four reactions. Settings is the last bottom tab. Tap Trailer to see links that open externally in YouTube or the default browser.
 
 Swipe anywhere between the header and bottom navigation, including over a button. Left records Good, right records Bad, up saves to Watchlist and down records Won’t watch. A directional drag of 16 dp previews the choice. Release to confirm once the drag reaches 20% of the available width, clamped to 64–88 dp. The same distance applies vertically. Slide back below that distance to cancel. Settings can turn swiping off.
 
@@ -29,4 +29,16 @@ On first use the guide demonstrates all four directions and disappears automatic
 
 The live Watchlist supports search by original or English title, format filtering, ordering by best match, date saved, title, runtime, score or episode count, and JSON transfer. Export includes every saved title even when filters are active. Imported entries outside the cached catalog have limited metadata. The details dialog loads synopsis, attributes, trailers and images from the public service.
 
-The live catalog uses the public popular endpoint and initial content exclusions. Settings includes a local guest profile and genre and theme preferences. After 50 reactions, For you ranks eligible cached titles using shared interests and signed reaction weights. This local ranking differs from the website model. Account and MyAnimeList connections, broader viewing preferences and embedded playback remain open. The release bundle uses package `com.animeshuffle.app` and version code 6. Sign it outside the repository with the existing upload key.
+The live catalog uses the public popular endpoint and initial content exclusions. Settings includes a local guest profile and genre and theme preferences. After 50 reactions, For you ranks eligible cached titles using shared interests and signed reaction weights. This local ranking differs from the website model. Broader viewing preferences and embedded playback remain open.
+
+## Accounts and MyAnimeList
+
+Open Settings and choose Account & MyAnimeList. Use Sign in with MyAnimeList for a direct login. To link a username account, sign in to Anime Shuffle first and choose Connect MyAnimeList. The system browser opens the provider consent screen. The app checks the return state and submits the code to the existing Anime Shuffle server with the original session. Only the server exchanges provider credentials. The Android Keystore protects the local session.
+
+Reactions and saves use the website account. Pending edits are stored in Room and retried on sync. Guest data stays separate until Copy guest choices is confirmed. Sync now also refreshes the linked library. Watchlist includes Plan to Watch titles. Send missing saves requires confirmation and skips existing entries. Local interests stay on the device. Website favorite genres contribute to ranking.
+
+## Internal testing
+
+The release bundle uses package `com.animeshuffle.app` and version code 7. Sign it outside the repository with the existing upload key. Install through Google Play internal testing to exercise the verified HTTPS return link at `https://animeshuffle.com/auth/callback`. The preview package names do not match the website association. If the browser stays open after authorization, enable supported links for Anime Shuffle and start the sign-in flow again.
+
+Verify both direct login and account linking on a Play-installed build. Compare reactions and plans with the website, check that a canceled login leaves guest choices intact, and verify that sign-out returns to the guest profile.
