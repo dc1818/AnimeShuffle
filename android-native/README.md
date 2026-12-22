@@ -21,7 +21,7 @@ The preview variants have independent local storage and debug signing. The live 
 
 ## Mobile layout and controls
 
-In 0.7.0, Discover has a full-width reaction bar with separate outlined Undo and Skip buttons beneath the four reactions. Settings is the last bottom tab. Tap Trailer to see links that open externally in YouTube or the default browser.
+In 0.8.0, Discover has a full-width reaction bar with separate outlined Undo and Skip buttons beneath the four reactions. Settings is the last bottom tab. The signed-in name and initials appear beside the app name, and the reaction count appears on the artwork. Watch trailer plays the first available trailer on the card. Back to cover stops playback. More details → Trailers opens the full selection. Only the embedded YouTube player uses a WebView. External playback is optional.
 
 Swipe anywhere between the header and bottom navigation, including over a button. Left records Good, right records Bad, up saves to Watchlist and down records Won’t watch. The artwork, details, reaction buttons, Undo and Skip move together. Horizontal drags tilt the panel by one degree per 20 dp up to 10 degrees. The choice and Release to confirm appear at 72 dp when the dominant axis is at least 1.25 times the other axis. Pull back below the threshold to clear the prompt and release to cancel. A canceled panel returns in 180 ms. A confirmed panel exits in 160 ms. Settings can turn swiping off.
 
@@ -29,7 +29,7 @@ On first use the guide demonstrates all four directions and disappears automatic
 
 The live Watchlist supports search by original or English title, format filtering, ordering by best match, date saved, title, runtime, score or episode count, and JSON transfer. Export includes every saved title even when filters are active. Imported entries outside the cached catalog have limited metadata. The details dialog loads synopsis, attributes, trailers and images from the public service.
 
-The live catalog uses the public popular endpoint and initial content exclusions. Settings includes a local guest profile and genre and theme preferences. After 50 reactions, For you ranks eligible cached titles using shared interests and signed reaction weights. This local ranking differs from the website model. Broader viewing preferences and embedded playback remain open.
+The live catalog uses the public popular endpoint and initial content exclusions. Settings includes a local guest profile and genre and theme preferences. After 50 reactions, For you ranks eligible cached titles using shared interests and signed reaction weights. This local ranking differs from the website model. Broader viewing preferences remain open.
 
 ## Accounts and MyAnimeList
 
@@ -39,6 +39,6 @@ Reactions and saves use the website account. Pending edits are stored in Room an
 
 ## Internal testing
 
-The release bundle uses package `com.animeshuffle.app` and version code 8. Sign it outside the repository with the existing upload key. Install through Google Play internal testing to exercise the verified HTTPS return link at `https://animeshuffle.com/auth/callback`. The preview package names do not match the website association. If the browser stays open after authorization, enable supported links for Anime Shuffle and start the sign-in flow again.
+The release bundle uses package `com.animeshuffle.app` and version code 9. Sign it outside the repository with the existing upload key. Install through Google Play internal testing to exercise the verified HTTPS return link at `https://animeshuffle.com/auth/callback`. The preview package names do not match the website association. If the browser stays open after authorization, enable supported links for Anime Shuffle and start the sign-in flow again.
 
 Verify both direct login and account linking on a Play-installed build. Compare reactions and plans with the website, check that a canceled login leaves guest choices intact, and verify that sign-out returns to the guest profile.

@@ -81,6 +81,8 @@ internal fun DiscoverScreen(
         return
     }
 
+    var playing by remember(anime.id) { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler(playing) { playing = false }
     var origin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     val unreleased = anime.status == "not_yet_aired"
     fun allowed(choice: Reaction) = !unreleased || choice == Reaction.Watch || choice == Reaction.Nope
@@ -95,7 +97,7 @@ internal fun DiscoverScreen(
         }
     }
     // Keep pointer coordinates stable while the whole panel moves underneath.
-    val gestures = Modifier.pointerInput(anime.id, swiping, state.busy) {
+    val gestures = Modifier.pointerInput(anime.id, swiping, state.busy, playing) {
         if (state.busy) return@pointerInput
         val threshold = swipeThreshold(density)
         awaitEachGesture {
@@ -111,6 +113,8 @@ internal fun DiscoverScreen(
                 && Reaction.entries.none { it.label == pressed && !allowed(it) }) {
                 layer.preview = Preview(pressed, "Release to select")
             }
+            // Let the player own scrubbing and playback controls inside the poster.
+            if (playing && pressed == null) return@awaitEachGesture
             var dragging = false
             var cancelled = false
             var released: Reaction? = null
@@ -202,7 +206,8 @@ internal fun DiscoverScreen(
             }
         }
         val poster = @Composable { modifier: Modifier ->
-            DiscoverPoster(anime, modifier.then(layer.locate("poster")), notice, { onDetails(anime, it) }, showGuide)
+            DiscoverPoster(anime, modifier.then(layer.locate("poster")), notice, state.reactions.size,
+                playing, { playing = it }, { onDetails(anime, it) }, showGuide)
         }
         val moving = Modifier.fillMaxSize().then(layer.moving())
         if (landscape) {
@@ -239,11 +244,21 @@ private fun RowScope.SecondaryAction(layer: ChoiceOverlay, label: String, icon: 
 @Composable
 private fun DiscoverPoster(
     anime: AnimeSummary, modifier: Modifier, notice: String?,
+    reactionCount: Int, playing: Boolean, setPlaying: (Boolean) -> Unit,
     details: (String) -> Unit, showGuide: () -> Unit,
 ) {
     val shape = RoundedCornerShape(21.dp)
     BoxWithConstraints(modifier.clip(shape).background(Color(0xFF152E40))
         .border(1.dp, LineColor, shape).testTag("poster")) {
+        if (playing) {
+            if (maxHeight < 256.dp || maxWidth < 200.dp) {
+                androidx.compose.ui.window.Dialog(
+                    onDismissRequest = { setPlaying(false) },
+                    properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+                ) { TrailerPanel(anime.id) { setPlaying(false) } }
+            } else TrailerPanel(anime.id) { setPlaying(false) }
+            return@BoxWithConstraints
+        }
         val tiny = maxHeight < 285.dp
         val narrow = maxWidth < 325.dp
         val enlarged = LocalDensity.current.fontScale > 1.2f
@@ -255,13 +270,27 @@ private fun DiscoverPoster(
         }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
             0f to Color.Transparent, .40f to Color.Transparent, .72f to Color(0xC80A1623), .86f to Color(0xFF0A1623))))
+        Box(Modifier.align(Alignment.TopStart).padding(6.dp).height(46.dp),
+            contentAlignment = Alignment.Center) {
+            Row(Modifier.background(Color(0xDF07111D), CircleShape)
+                .border(1.dp, Color(0x62FFFFFF), CircleShape).padding(horizontal = 10.dp, vertical = 7.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                WebsiteIcon(R.drawable.ic_shuffle, null, AccentColor, 15)
+                Text(when {
+                    (narrow || enlarged) && (reactionCount > 999 || enlarged) -> reactionCount.toString()
+                    reactionCount == 1 -> "1 reaction"
+                    else -> "$reactionCount reactions"
+                },
+                    color = Color(0xFFD2E8F3), fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
         if (!BuildCatalog.isFixture) {
             Box(Modifier.align(Alignment.TopEnd).padding(6.dp).height(46.dp)
-                .clickable(role = Role.Button) { details("Trailers") }, contentAlignment = Alignment.Center) {
+                .clickable(role = Role.Button) { setPlaying(true) }, contentAlignment = Alignment.Center) {
                 Row(Modifier.background(Color(0xDF07111D), CircleShape).border(1.dp, Color(0x62FFFFFF), CircleShape)
                     .padding(horizontal = 11.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                     WebsiteIcon(R.drawable.ic_play, null, Color.White, 15)
-                    Text("Trailer", Modifier.padding(start = 5.dp), fontSize = 12.sp, lineHeight = 16.sp,
+                    Text("Watch trailer", Modifier.padding(start = 5.dp), fontSize = 12.sp, lineHeight = 16.sp,
                         color = Color.White, fontWeight = FontWeight.Bold)
                 }
             }

@@ -150,7 +150,7 @@ internal fun AnimeDialog(anime: AnimeSummary, initialTab: String, showWhy: Boole
                                 error -> item { TextButton(onClick = { retry++ }) { Text("Couldn't load ${tab.lowercase()}. Retry") } }
                                 links == null -> item { CircularProgressIndicator() }
                                 links.isNullOrEmpty() -> item { Text("No ${tab.lowercase()} available.") }
-                                else -> item { MediaBrowser(links.orEmpty(), tab == "Trailers", ::open) }
+                                else -> item { MediaBrowser(links.orEmpty(), tab == "Trailers") }
                             }
                         }
                         if (!BuildCatalog.isFixture) item {
@@ -166,7 +166,15 @@ internal fun AnimeDialog(anime: AnimeSummary, initialTab: String, showWhy: Boole
 
 
 @Composable
-private fun MediaBrowser(links: List<PublicMedia.Link>, trailers: Boolean, open: (String) -> Unit) {
+private fun MediaBrowser(links: List<PublicMedia.Link>, trailers: Boolean) {
+    var selected by remember { mutableStateOf<PublicMedia.Link?>(null) }
+    selected?.let { video ->
+        Dialog(onDismissRequest = { selected = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            Box(Modifier.fillMaxWidth().heightIn(max = 460.dp).background(HeaderColor)) {
+                TrailerPanel(null, video) { selected = null }
+            }
+        }
+    }
     var gallery by rememberSaveable { mutableStateOf(false) }
     val pager = rememberPagerState(pageCount = { links.size })
     val scope = rememberCoroutineScope()
@@ -174,13 +182,13 @@ private fun MediaBrowser(links: List<PublicMedia.Link>, trailers: Boolean, open:
         if (!trailers) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = gallery, onClick = { gallery = true }, label = { Text("Gallery") })
             FilterChip(selected = !gallery, onClick = { gallery = false }, label = { Text("Slideshow") })
-        } else Text("Trailers open in YouTube. They may contain spoilers.", color = MutedColor, fontSize = 13.sp)
+        } else Text("Tap a trailer to play it here. Trailers may contain spoilers.", color = MutedColor, fontSize = 13.sp)
         if (trailers || gallery) {
             links.chunked(2).forEachIndexed { row, pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     pair.forEachIndexed { col, link ->
                         Surface(Modifier.weight(1f).clickable {
-                            if (trailers) open(link.url) else {
+                            if (trailers) selected = link else {
                                 gallery = false
                                 scope.launch { pager.scrollToPage(row * 2 + col) }
                             }

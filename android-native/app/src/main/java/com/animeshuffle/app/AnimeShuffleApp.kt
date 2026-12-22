@@ -95,7 +95,7 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
         Triple("recommendations", "For you", R.drawable.ic_spark),
         Triple("settings", "Settings", R.drawable.ic_gear),
     )
-    val count = state.reactions.size
+    val profileName = state.account?.name ?: "Guest"
     val layer = remember { ChoiceOverlay() }
     var lastSerial by remember { mutableLongStateOf(state.serial) }
     var confirmed by remember { mutableStateOf<Preview?>(null) }
@@ -160,13 +160,20 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
                             append("Anime ")
                             withStyle(SpanStyle(color = AccentColor)) { append("Shuffle") }
                         }, fontSize = 19.sp, lineHeight = 21.sp, fontWeight = FontWeight.ExtraBold,
+                            maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f).padding(start = 4.dp), letterSpacing = (-.45).sp)
-                        Surface(color = Color(0xFF142A3A), shape = RoundedCornerShape(50), border = BorderStroke(1.dp, LineColor)) {
-                            Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-                                WebsiteIcon(R.drawable.ic_shuffle, null, AccentColor, 16)
-                                Text(if (count == 1) "1 reaction" else "$count reactions",
-                                    color = Color(0xFFD2E8F3), fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold)
+                        Row(Modifier.widthIn(max = 145.dp).heightIn(min = 48.dp)
+                            .clickable {
+                                if (route != "settings") nav.navigate("settings") { popUpTo("discover") }
+                            }.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(profileName, Modifier.weight(1f, fill = false), fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold, maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            Box(Modifier.size(33.dp).background(AccentColor, RoundedCornerShape(50)),
+                                contentAlignment = Alignment.Center) {
+                                Text(profileName.take(2).uppercase(), color = HeaderColor, fontSize = 13.sp,
+                                    maxLines = 1, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
