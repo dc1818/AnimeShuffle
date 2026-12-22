@@ -1,5 +1,8 @@
 package com.animeshuffle.app
 
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -74,7 +77,7 @@ internal fun TagRows(anime: AnimeSummary, compact: Boolean) {
 }
 
 @Composable
-internal fun AnimeDialog(anime: AnimeSummary, initialTab: String, close: () -> Unit) {
+internal fun AnimeDialog(anime: AnimeSummary, initialTab: String, showWhy: Boolean, reason: String?, close: () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(initialTab) }
     val uri = LocalUriHandler.current
     var failed by remember { mutableStateOf(false) }
@@ -82,7 +85,7 @@ internal fun AnimeDialog(anime: AnimeSummary, initialTab: String, close: () -> U
         failed = runCatching { uri.openUri(link) }.isFailure
     }
     val tabs = if (BuildCatalog.isFixture) listOf("Synopsis", "Details")
-        else listOf("Synopsis", "Details", "Trailers", "Images", "Why this pick?")
+        else listOf("Synopsis", "Details", "Trailers", "Images") + if (showWhy) listOf("Why this pick?") else emptyList()
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.widthIn(max = 560.dp).fillMaxWidth(.91f).padding(vertical = 12.dp),
             shape = RoundedCornerShape(14.dp), color = PanelColor, border = BorderStroke(1.dp, LineColor)) {
@@ -107,7 +110,7 @@ internal fun AnimeDialog(anime: AnimeSummary, initialTab: String, close: () -> U
                         item { TitleBlock(anime, full = true) }
                         item {
                             Column {
-                                tabs.chunked(3).forEach { group ->
+                                tabs.chunked(if (tabs.size == 4) 2 else 3).forEach { group ->
                                     Row {
                                         group.forEach { name ->
                                             val active = tab == name
@@ -131,28 +134,23 @@ internal fun AnimeDialog(anime: AnimeSummary, initialTab: String, close: () -> U
                             "Details" -> item {
                                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                     Text(facts(anime).ifBlank { "Details unavailable." }, fontWeight = FontWeight.Bold)
+                                    if (anime.score > 0) Text("MAL community score · ${anime.score} / 10")
+                                    if (anime.rating.isNotBlank()) Text("Age rating · ${anime.rating}")
+                                    Text("Status · " + anime.status.replace('_', ' '))
                                     if (anime.studios.isNotBlank()) Text(anime.studios, color = MutedColor)
                                     if (anime.minutes > 0) Text("${anime.minutes} min per episode", color = MutedColor)
                                     TagRows(anime, false)
                                 }
                             }
                             "Why this pick?" -> item {
+                                reason?.let { Text(it, color = AccentColor) }
                                 Text("Discover draws from popular titles and leaves out anime you’ve already rated, saved or skipped. Sequels appear after you’ve rated their prequels.", color = MutedColor)
                             }
                             else -> when {
                                 error -> item { TextButton(onClick = { retry++ }) { Text("Couldn't load ${tab.lowercase()}. Retry") } }
                                 links == null -> item { CircularProgressIndicator() }
                                 links.isNullOrEmpty() -> item { Text("No ${tab.lowercase()} available.") }
-                                else -> items(links.orEmpty()) { link ->
-                                    if (tab == "Trailers") {
-                                        OutlinedButton(onClick = { open(link.url) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(9.dp)) {
-                                            WebsiteIcon(R.drawable.ic_play, null, AccentColor, 16)
-                                            Text("${link.label} · YouTube", Modifier.padding(start = 6.dp))
-                                        }
-                                    } else {
-                                        AsyncImage(model = link.url, contentDescription = link.label, modifier = Modifier.fillMaxWidth().aspectRatio(.72f))
-                                    }
-                                }
+                                else -> item { MediaBrowser(links.orEmpty(), tab == "Trailers", ::open) }
                             }
                         }
                         if (!BuildCatalog.isFixture) item {
@@ -161,6 +159,56 @@ internal fun AnimeDialog(anime: AnimeSummary, initialTab: String, close: () -> U
                         if (failed) item { Text("No app could open this link.", color = MutedColor) }
                     }
                 }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun MediaBrowser(links: List<PublicMedia.Link>, trailers: Boolean, open: (String) -> Unit) {
+    var gallery by rememberSaveable { mutableStateOf(false) }
+    val pager = rememberPagerState(pageCount = { links.size })
+    val scope = rememberCoroutineScope()
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (!trailers) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = gallery, onClick = { gallery = true }, label = { Text("Gallery") })
+            FilterChip(selected = !gallery, onClick = { gallery = false }, label = { Text("Slideshow") })
+        } else Text("Trailers open in YouTube. They may contain spoilers.", color = MutedColor, fontSize = 13.sp)
+        if (trailers || gallery) {
+            links.chunked(2).forEachIndexed { row, pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    pair.forEachIndexed { col, link ->
+                        Surface(Modifier.weight(1f).clickable {
+                            if (trailers) open(link.url) else {
+                                gallery = false
+                                scope.launch { pager.scrollToPage(row * 2 + col) }
+                            }
+                        }, shape = RoundedCornerShape(10.dp), color = Color(0xFF173341)) {
+                            Column {
+                                val image = if (trailers) "https://i.ytimg.com/vi/" + link.url.substringAfter("v=") + "/mqdefault.jpg" else link.url
+                                Box(contentAlignment = Alignment.Center) {
+                                    AsyncImage(model = image, contentDescription = link.label,
+                                        modifier = Modifier.fillMaxWidth().aspectRatio(if (trailers) 1.78f else .72f))
+                                    if (trailers) Box(Modifier.background(HeaderColor, RoundedCornerShape(50)).padding(7.dp)) {
+                                        WebsiteIcon(R.drawable.ic_play, "Play", Color.White, 18)
+                                    }
+                                }
+                                if (trailers) Text(link.label, Modifier.padding(8.dp), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            }
+                        }
+                    }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        } else {
+            HorizontalPager(state = pager, modifier = Modifier.fillMaxWidth().heightIn(max = 365.dp).aspectRatio(.8f)) { i ->
+                AsyncImage(model = links[i].url, contentDescription = links[i].label, modifier = Modifier.fillMaxSize())
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }, enabled = pager.currentPage > 0) { Text("Previous") }
+                Text("${pager.currentPage + 1} / ${links.size}")
+                TextButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }, enabled = pager.currentPage < links.lastIndex) { Text("Next") }
             }
         }
     }

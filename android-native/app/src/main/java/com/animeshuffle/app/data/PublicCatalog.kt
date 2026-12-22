@@ -66,6 +66,7 @@ class PublicCatalog(private val dao: LocalDao) {
             id = entry.getLong("id"),
             title = entry.optString("englishTitle").takeIf { it.isNotBlank() } ?: entry.getString("title"),
             originalTitle = entry.optString("title"),
+            score = entry.optDouble("score", 0.0), rating = entry.optString("ageRating").uppercase(),
             minutes = entry.optInt("duration"),
             studios = (0 until studios.length()).joinToString(", ") { studios.optString(it) },
             format = entry.optString("format").uppercase(),

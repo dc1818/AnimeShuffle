@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.*
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -50,6 +50,7 @@ internal fun DiscoverScreen(
     onRetry: () -> Unit,
     onSkip: (Long) -> Unit,
     onLoadMore: () -> Unit,
+    layer: ChoiceOverlay,
     swiping: Boolean,
     showGuide: () -> Unit,
     onDetails: (AnimeSummary, String) -> Unit,
@@ -74,18 +75,23 @@ internal fun DiscoverScreen(
         return
     }
 
-    var stamp by remember(anime.id) { mutableStateOf<Reaction?>(null) }
-    var readyToRelease by remember(anime.id) { mutableStateOf(false) }
+    var origin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     val unreleased = anime.status == "not_yet_aired"
     fun allowed(choice: Reaction) = !unreleased || choice == Reaction.Watch || choice == Reaction.Nope
     val react by rememberUpdatedState(onReact)
     // Intercept a drag before child buttons respond. A tap passes through unchanged.
     val gestures = Modifier.pointerInput(anime.id, swiping, state.busy) {
-        if (!swiping || state.busy) return@pointerInput
-        val threshold = 72.dp.toPx()
+        if (state.busy) return@pointerInput
+        val threshold = swipeThreshold(size.width.toFloat(), density)
         val previewThreshold = 16.dp.toPx()
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            var crossed = false
+            val pressed = layer.bounds.entries.firstOrNull { it.key != "poster" && it.value.contains(down.position + origin) }?.key
+            if (!down.isConsumed && pressed != null && (pressed != "Undo" || state.canUndo)
+                && Reaction.entries.none { it.label == pressed && !allowed(it) }) {
+                layer.preview = Preview(pressed, "Release to select")
+            }
             var dragging = false
             var cancelled = false
             try {
@@ -98,17 +104,25 @@ internal fun DiscoverScreen(
                         dragging = true
                     }
                     if (dragging || cancelled) event.changes.forEach { it.consume() }
-                    val choice = if (dragging && !cancelled) swipeChoice(delta.x, delta.y, threshold) else null
-                    stamp = if (dragging && !cancelled) swipeChoice(delta.x, delta.y, previewThreshold) else null
-                    readyToRelease = choice != null
+                    val choice = if (swiping && dragging && !cancelled) swipeChoice(delta.x, delta.y, threshold) else null
+                    val stamp = if (swiping && dragging && !cancelled) swipeChoice(delta.x, delta.y, previewThreshold) else null
+                    if (choice != null) crossed = true
+                    if (dragging || cancelled) layer.preview = stamp?.let {
+                        val distance = maxOf(kotlin.math.abs(delta.x), kotlin.math.abs(delta.y))
+                        Preview(it.label, when {
+                            !allowed(it) -> "Not yet aired"
+                            choice != null -> "Release to confirm"
+                            crossed -> "Release to cancel"
+                            else -> "Keep swiping"
+                        }, distance / threshold)
+                    }
                     if (!pointer.pressed) {
                         if (choice != null && allowed(choice)) react(anime.id, choice)
                         break
                     }
                 }
             } finally {
-                stamp = null
-                readyToRelease = false
+                layer.preview = null
             }
         }
     }
@@ -118,7 +132,7 @@ internal fun DiscoverScreen(
         delay(1200)
         notice = null
     }
-    BoxWithConstraints(Modifier.fillMaxSize().then(gestures)) {
+    BoxWithConstraints(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }.then(gestures)) {
         val landscape = maxWidth > maxHeight && maxHeight < 380.dp
         val compact = maxHeight < 530.dp || maxWidth < 355.dp
         val gap = if (compact) 8.dp else 13.dp
@@ -129,8 +143,8 @@ internal fun DiscoverScreen(
                 Row(Modifier.fillMaxWidth().padding(horizontal = 5.dp).padding(top = if (compact) 2.dp else 5.dp)) {
                     Reaction.entries.forEach { choice ->
                         val enabled = allowed(choice) && !state.busy
-                        val highlight = stamp == choice
-                        Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(enabled = enabled,
+                        val highlight = layer.preview?.action == choice.label
+                        Column(Modifier.weight(1f).then(layer.locate(choice.label)).clip(RoundedCornerShape(12.dp)).clickable(enabled = enabled,
                             role = Role.Button) {
                                 onReact(anime.id, choice)
                             }.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -148,13 +162,13 @@ internal fun DiscoverScreen(
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(top = 1.dp, bottom = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    SecondaryAction("Undo", R.drawable.ic_undo, state.canUndo && !state.busy, onUndo)
-                    SecondaryAction("Skip", R.drawable.ic_skip, !state.busy) { onSkip(anime.id) }
+                    SecondaryAction(layer, "Undo", R.drawable.ic_undo, state.canUndo && !state.busy, onUndo)
+                    SecondaryAction(layer, "Skip", R.drawable.ic_skip, !state.busy) { onSkip(anime.id) }
                 }
             }
         }
         val poster = @Composable { modifier: Modifier ->
-            DiscoverPoster(anime, modifier, stamp, readyToRelease, notice, ::allowed, { onDetails(anime, it) }, showGuide)
+            DiscoverPoster(anime, modifier.then(layer.locate("poster")), notice, { onDetails(anime, it) }, showGuide)
         }
         if (landscape) {
             Row(Modifier.fillMaxSize().padding(horizontal = gap), verticalAlignment = Alignment.CenterVertically) {
@@ -172,9 +186,9 @@ internal fun DiscoverScreen(
 }
 
 @Composable
-private fun RowScope.SecondaryAction(label: String, icon: Int, enabled: Boolean, action: () -> Unit) {
+private fun RowScope.SecondaryAction(layer: ChoiceOverlay, label: String, icon: Int, enabled: Boolean, action: () -> Unit) {
     OutlinedButton(
-        onClick = action, enabled = enabled, modifier = Modifier.weight(1f).height(48.dp),
+        onClick = action, enabled = enabled, modifier = Modifier.weight(1f).then(layer.locate(label)).height(48.dp),
         shape = RoundedCornerShape(14.dp),
         border = BorderStroke(1.dp, Color(0xFF395568).copy(alpha = if (enabled) 1f else .4f)),
         colors = ButtonDefaults.outlinedButtonColors(
@@ -189,12 +203,12 @@ private fun RowScope.SecondaryAction(label: String, icon: Int, enabled: Boolean,
 
 @Composable
 private fun DiscoverPoster(
-    anime: AnimeSummary, modifier: Modifier, stamp: Reaction?, readyToRelease: Boolean, notice: String?,
-    allowed: (Reaction) -> Boolean, details: (String) -> Unit, showGuide: () -> Unit,
+    anime: AnimeSummary, modifier: Modifier, notice: String?,
+    details: (String) -> Unit, showGuide: () -> Unit,
 ) {
     val shape = RoundedCornerShape(21.dp)
     BoxWithConstraints(modifier.clip(shape).background(Color(0xFF152E40))
-        .border(if (stamp == null) 1.dp else 3.dp, stamp?.tone ?: LineColor, shape).testTag("poster")) {
+        .border(1.dp, LineColor, shape).testTag("poster")) {
         val tiny = maxHeight < 285.dp
         val narrow = maxWidth < 325.dp
         val enlarged = LocalDensity.current.fontScale > 1.2f
@@ -239,21 +253,7 @@ private fun DiscoverPoster(
                 }
             }
         }
-        if (stamp != null) {
-            val canConfirm = readyToRelease && allowed(stamp)
-            Surface(modifier = Modifier.align(Alignment.Center), color = Color(0xF2081621), shape = RoundedCornerShape(20.dp),
-                border = if (canConfirm) BorderStroke(2.dp, stamp.tone) else null) {
-                Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    WebsiteIcon(stamp.icon, null, stamp.tone, 32)
-                    Text(stamp.label, color = stamp.tone, fontWeight = FontWeight.Bold, fontSize = 19.sp)
-                    Text(when {
-                        !allowed(stamp) -> "Not yet aired"
-                        canConfirm -> "Release to confirm"
-                        else -> "Keep swiping"
-                    }, fontSize = 12.sp, color = Color.White)
-                }
-            }
-        } else if (!notice.isNullOrBlank()) {
+        if (!notice.isNullOrBlank()) {
             Text(notice, Modifier.padding(10.dp).background(Color(0xED0A1927), CircleShape)
                 .padding(horizontal = 10.dp, vertical = 7.dp), fontSize = 12.sp, color = AccentColor)
         }

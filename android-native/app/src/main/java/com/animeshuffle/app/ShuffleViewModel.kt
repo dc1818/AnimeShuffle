@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 data class ShuffleState(
+    val confirmation: Pair<String, String>? = null,
+    val serial: Long = 0,
     val ready: Boolean = false,
     val reactions: List<ReactionRow> = emptyList(),
     val titles: List<AnimeSummary> = emptyList(),
@@ -29,13 +31,14 @@ data class ShuffleState(
     val canUndo: Boolean = false,
     val message: String? = null,
 ) {
-    val current: AnimeSummary?
+    val available: List<AnimeSummary>
         get() {
             val decided = reactions.map { it.animeId }.toSet()
             val seen = reactions.filter { it.action in setOf("good", "bad") }.map { it.animeId }.toSet()
-            val eligible = titles.filter { it.id !in decided && it.id !in skipped && it.prequels.all(seen::contains) }
-            return eligible.firstOrNull { it.id == restoredId } ?: eligible.firstOrNull()
+            return titles.filter { it.id !in decided && it.id !in skipped && it.prequels.all(seen::contains) }
         }
+    val current: AnimeSummary?
+        get() = available.let { list -> list.firstOrNull { it.id == restoredId } ?: list.firstOrNull() }
     val watchlist get() = reactions.filter { it.action == Reaction.Watch.wireValue }
 }
 
@@ -79,10 +82,12 @@ class ShuffleViewModel(private val repository: ReactionRepository, private val c
         }
     }
 
-    fun react(animeId: Long, reaction: Reaction) {
+    fun react(animeId: Long, reaction: Reaction) = record(animeId, reaction, false)
+    fun ratePick(animeId: Long, reaction: Reaction) = record(animeId, reaction, true)
+    private fun record(animeId: Long, reaction: Reaction, pick: Boolean) {
         val currentState = mutableState.value
         val guest = profile ?: return
-        val anime = currentState.current ?: return
+        val anime = (if (pick) currentState.available.firstOrNull { it.id == animeId } else currentState.current) ?: return
         if (currentState.busy || anime.id != animeId) return
         if (anime.status == "not_yet_aired" && reaction in listOf(Reaction.Good, Reaction.Bad)) return
         mutableState.value = currentState.copy(busy = true, message = null)
@@ -93,7 +98,8 @@ class ShuffleViewModel(private val repository: ReactionRepository, private val c
                 val committed = repository.observe(guest).first()
                 mutableState.value = mutableState.value.copy(
                     reactions = committed, restoredId = null, busy = false, canUndo = true,
-                    message = if (reaction == Reaction.Watch) "Saved to Watchlist" else "${reaction.label} recorded",
+                    serial = mutableState.value.serial + 1,
+                    confirmation = reaction.label to if (reaction == Reaction.Watch) "Saved to Watchlist" else "Reaction saved",
                 )
                 if (!BuildCatalog.isFixture && mutableState.value.current == null) loadMore()
             } catch (error: CancellationException) {
@@ -115,7 +121,7 @@ class ShuffleViewModel(private val repository: ReactionRepository, private val c
                 history.add(UndoEntry.Skip(skipped))
                 mutableState.value = mutableState.value.copy(
                     skipped = repository.skipped(guest),
-                    restoredId = null, busy = false, canUndo = true, message = "Skipped for 7 days",
+                    restoredId = null, busy = false, canUndo = true, serial = mutableState.value.serial + 1, confirmation = "Skip" to "Skipped for 7 days",
                 )
                 if (!BuildCatalog.isFixture && mutableState.value.current == null) loadMore()
             } catch (error: CancellationException) {
@@ -201,7 +207,8 @@ class ShuffleViewModel(private val repository: ReactionRepository, private val c
                     skipped = repository.skipped(guest),
                     restoredId = if (restored) last.id else null,
                     busy = false, canUndo = history.isNotEmpty(),
-                    message = if (restored) "Choice undone" else "The choice has already changed.",
+                    serial = mutableState.value.serial + 1, confirmation = if (restored) "Undo" to "Previous title restored" else null,
+                    message = if (restored) null else "The choice has already changed.",
                 )
             } catch (error: CancellationException) {
                 throw error

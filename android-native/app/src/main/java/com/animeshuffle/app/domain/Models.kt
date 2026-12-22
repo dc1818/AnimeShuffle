@@ -20,6 +20,8 @@ data class AnimeSummary(
     val originalTitle: String = "",
     val minutes: Int = 0,
     val studios: String = "",
+    val score: Double = 0.0,
+    val rating: String = "",
     val prequels: List<Long> = emptyList(),
 )
 
@@ -29,6 +31,8 @@ enum class Reaction(val wireValue: String, val label: String) {
     Watch("watch", "Would watch"),
     Nope("nope", "Won’t watch");
 }
+
+fun swipeThreshold(width: Float, density: Float) = (width * .2f).coerceIn(64f * density, 88f * density)
 
 fun swipeChoice(dx: Float, dy: Float, threshold: Float): Reaction? {
     val x = abs(dx)

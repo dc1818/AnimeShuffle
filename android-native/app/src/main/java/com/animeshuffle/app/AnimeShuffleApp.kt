@@ -96,7 +96,25 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
         Triple("settings", "Settings", R.drawable.ic_gear),
     )
     val count = state.reactions.size
+    val layer = remember { ChoiceOverlay() }
+    var lastSerial by remember { mutableLongStateOf(state.serial) }
+    var confirmed by remember { mutableStateOf<Preview?>(null) }
+    LaunchedEffect(state.serial, route) {
+        confirmed = null
+        if (lastSerial != state.serial) {
+            lastSerial = state.serial
+            if (route == "discover") state.confirmation?.let { (name, hint) ->
+                confirmed = Preview(name, hint, complete = true)
+                kotlinx.coroutines.delay(1050)
+                confirmed = null
+            }
+        }
+    }
+    val feedback = if (route == "discover") layer.preview ?: confirmed else null
+    var interests by remember { mutableStateOf(preferences.getStringSet("interests", emptySet()).orEmpty().toSet()) }
+    val taste = remember(state.reactions,state.titles,interests) { tasteScores(state, interests) }
     var guide by remember { mutableStateOf(false) }
+    var openPreferences by rememberSaveable { mutableStateOf(false) }
     val cardReady = state.ready && state.current != null && state.detail == null
     LaunchedEffect(route, cardReady) {
         if (route != "discover" || !cardReady) {
@@ -111,6 +129,7 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
     Box(Modifier.fillMaxSize().pointerInput(Unit) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            confirmed = null
             if (guide) {
                 down.consume()
                 guide = false
@@ -118,7 +137,7 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
         }
     }) {
         Scaffold(
-            modifier = if (guide) Modifier.blur(7.dp) else Modifier,
+            modifier = if (guide || feedback != null) Modifier.blur(7.dp) else Modifier,
             topBar = {
                 Surface(color = HeaderColor) {
                     Row(Modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 50.dp).padding(horizontal = 12.dp),
@@ -188,51 +207,29 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
                 NavHost(navController = nav, startDestination = "discover", modifier = Modifier.fillMaxSize()) {
                     composable("discover") {
                         DiscoverScreen(state, viewModel::react, viewModel::undo, viewModel::initialize,
-                            viewModel::skip, viewModel::loadMore, swiping, { guide = true }, ::showAnime)
+                            viewModel::skip, viewModel::loadMore, layer, swiping, { guide = true }, ::showAnime)
                     }
                     composable("watchlist") {
-                        WatchlistScreen(state, viewModel::undo, ::showAnime, viewModel::importWatchlist)
+                        WatchlistScreen(state, taste, viewModel::undo, ::showAnime, viewModel::importWatchlist)
                     }
                     composable("settings") {
-                        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            Text("Settings", fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                            HorizontalDivider(color = LineColor)
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Swipe in Discover", Modifier.weight(1f), fontWeight = FontWeight.Bold)
-                                Switch(checked = swiping, onCheckedChange = { value ->
-                                    swiping = value
-                                    preferences.edit { putBoolean("swipe", value) }
-                                })
-                            }
-                            Text("Start anywhere between the header and bottom tabs, even over a button. Tap a button to use it. Tap Swipe guide in Discover to see all four gestures.",
-                                fontSize = 14.sp, lineHeight = 21.sp, color = MutedColor)
-                            HorizontalDivider(color = LineColor)
-                            Text("Account & MyAnimeList", fontWeight = FontWeight.Bold, color = AccentColor)
-                            Text("Your choices stay on this device. Account and MyAnimeList sync are unavailable in this preview.",
-                                fontSize = 14.sp, lineHeight = 21.sp, color = MutedColor)
-                            if (!BuildCatalog.isFixture) Text("Use Import / export in Watchlist to transfer a JSON backup.",
-                                fontSize = 14.sp, lineHeight = 21.sp, color = MutedColor)
-                        }
+                        SettingsHome(state, swiping, { value ->
+                            swiping = value
+                            preferences.edit { putBoolean("swipe", value) }
+                        }, interests, { value ->
+                            interests = value
+                            preferences.edit { putStringSet("interests", value) }
+                        }, ::showAnime, { nav.popBackStack("discover",false) }, openPreferences)
+                        LaunchedEffect(Unit) { openPreferences = false }
                     }
                     composable("recommendations") {
-                        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 20.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("KEEP DISCOVERING", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MutedColor, letterSpacing = 1.sp)
-                            Text(if (count < 50) "Your recommendations are getting closer" else "You’ve reached 50 reactions",
-                                fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
-                            Text("Good, Bad, Would watch and Won’t watch all count. Personalized picks aren’t available in this preview yet.",
-                                fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
-                            Text(if (count < 50) "$count / 50 reactions · ${50 - count} to go" else "$count reactions",
-                                fontWeight = FontWeight.Bold)
-                            Button(onClick = { nav.popBackStack("discover", false) }, shape = RoundedCornerShape(10.dp)) {
-                                Text("Continue discovering", fontWeight = FontWeight.Bold)
-                            }
-                        }
+                        Picks(state,taste,::showAnime,viewModel::ratePick,viewModel::loadMore,
+                            { openPreferences = true; nav.navigate("settings") }, { nav.popBackStack("discover",false) })
                     }
                 }
             }
         }
+        if (feedback != null && !guide) ChoiceLayer(layer, feedback)
         if (guide) {
             BackHandler { guide = false }
             // Compose ignores blur before Android 12. Use a darker scrim there.
@@ -246,7 +243,7 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
         }
     }
     state.detail?.let { anime ->
-        key(anime.id) { AnimeDialog(anime, initialTab, viewModel::closeDetails) }
+        key(anime.id) { AnimeDialog(anime, initialTab, route != "watchlist", matchReason(anime,taste), viewModel::closeDetails) }
     }
 }
 
@@ -260,7 +257,7 @@ internal fun facts(anime: AnimeSummary): String =
         anime.episodes.takeIf { it > 0 }?.let { "$it episodes" }).joinToString(" · ")
 
 @Composable
-private fun WatchlistScreen(state: ShuffleState, onUndo: () -> Unit, onDetails: (AnimeSummary, String) -> Unit,
+private fun WatchlistScreen(state: ShuffleState, taste: Map<String,Int>, onUndo: () -> Unit, onDetails: (AnimeSummary, String) -> Unit,
                             onImport: (List<ImportedTitle>) -> Unit) {
     val rows = state.watchlist
     val ready = state.ready
@@ -307,7 +304,7 @@ private fun WatchlistScreen(state: ShuffleState, onUndo: () -> Unit, onDetails: 
         }
     }
     var search by rememberSaveable { mutableStateOf("") }
-    var order by rememberSaveable { mutableStateOf("Recently saved") }
+    var order by rememberSaveable { mutableStateOf("Best match") }
     var format by rememberSaveable { mutableStateOf("") }
     var sorting by remember { mutableStateOf(false) }
     var filtering by remember { mutableStateOf(false) }
@@ -315,7 +312,15 @@ private fun WatchlistScreen(state: ShuffleState, onUndo: () -> Unit, onDetails: 
     val titles = remember(rows, catalog) {
         rows.map { row -> catalog[row.animeId] ?: AnimeSummary(row.animeId, row.title, row.format, row.episodes, row.status, "", .72f) }
     }
-    val visible = remember(titles, search, order, format) { savedTitles(titles, search, order, format) }
+    val visible = remember(titles, search, order, format,taste) {
+        val filtered = savedTitles(titles, search, order, format)
+        when(order) {
+            "Best match" -> filtered.sortedByDescending { matchScore(it,taste) }
+            "Highest score" -> filtered.sortedByDescending { it.score }
+            "Shortest runtime" -> filtered.sortedBy { (it.episodes * it.minutes).takeIf { n -> n > 0 } ?: Int.MAX_VALUE }
+            else -> filtered
+        }
+    }
     val border = BorderStroke(1.dp, Color(0xFF466474))
     val shape = RoundedCornerShape(8.dp)
     val buttonColors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFF152630), contentColor = Color(0xFFEFF4F8))
@@ -349,7 +354,7 @@ private fun WatchlistScreen(state: ShuffleState, onUndo: () -> Unit, onDetails: 
                             Icon(painterResource(R.drawable.ic_chevron), null, Modifier.size(16.dp).rotate(90f))
                         }
                         DropdownMenu(expanded = sorting, onDismissRequest = { sorting = false }) {
-                            listOf("Recently saved", "Title A–Z", "Fewest episodes").forEach { name ->
+                            listOf("Best match", "Highest score", "Shortest runtime", "Recently saved", "Title A–Z", "Fewest episodes").forEach { name ->
                                 DropdownMenuItem(text = { Text(name) }, onClick = { order = name; sorting = false })
                             }
                         }
@@ -414,18 +419,19 @@ private fun WatchlistScreen(state: ShuffleState, onUndo: () -> Unit, onDetails: 
                                 }
                             } else WebsiteIcon(R.drawable.ic_bookmark, "Details", AccentColor, 24)
                         }
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(Modifier.weight(1f).clickable { onDetails(anime, "Synopsis") }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             TitleBlock(anime, small = true)
                             Text(facts(anime), color = MutedColor, fontSize = 12.sp, lineHeight = 16.sp)
                             val minutes = anime.minutes.toLong() * anime.episodes
                             if (minutes > 0) Text("~${minutes / 60}h ${minutes % 60}m total", color = MutedColor, fontSize = 12.sp, lineHeight = 16.sp)
                             if (anime.genres.isNotBlank()) Text(anime.genres.split(" · ").take(3).joinToString(" · "),
                                 color = MutedColor, fontSize = 12.sp, lineHeight = 16.sp)
+                            matchReason(anime,taste)?.let { Text(it, color=AccentColor, fontSize=12.sp, lineHeight=16.sp) }
                         }
                     }
                     HorizontalDivider(color = LineColor)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Would watch", modifier = Modifier.background(Color(0xFF203948), RoundedCornerShape(4.dp))
+                        Text("Anime Shuffle", modifier = Modifier.background(Color(0xFF203948), RoundedCornerShape(4.dp))
                             .padding(horizontal = 6.dp, vertical = 3.dp), color = AccentColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.weight(1f))
                         OutlinedButton(onClick = { onDetails(anime, "Synopsis") }, shape = shape, border = border, colors = buttonColors,
