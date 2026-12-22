@@ -32,7 +32,7 @@ enum class Reaction(val wireValue: String, val label: String) {
     Nope("nope", "Won’t watch");
 }
 
-fun swipeThreshold(width: Float, density: Float) = (width * .2f).coerceIn(64f * density, 88f * density)
+fun swipeThreshold(density: Float) = 72f * density
 
 fun swipeChoice(dx: Float, dy: Float, threshold: Float): Reaction? {
     val x = abs(dx)

@@ -27,6 +27,11 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.animeshuffle.app.domain.*
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import androidx.compose.animation.core.*
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.draw.clipToBounds
 
 internal val Reaction.tone get() = when (this) {
     Reaction.Good -> Color(0xFF69E9B5)
@@ -79,50 +84,78 @@ internal fun DiscoverScreen(
     val unreleased = anime.status == "not_yet_aired"
     fun allowed(choice: Reaction) = !unreleased || choice == Reaction.Watch || choice == Reaction.Nope
     val react by rememberUpdatedState(onReact)
-    // Intercept a drag before child buttons respond. A tap passes through unchanged.
+    val scope = rememberCoroutineScope()
+    var settling by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    DisposableEffect(anime.id, swiping, state.busy) {
+        onDispose {
+            settling?.cancel()
+            layer.motion = null
+            layer.preview = null
+        }
+    }
+    // Keep pointer coordinates stable while the whole panel moves underneath.
     val gestures = Modifier.pointerInput(anime.id, swiping, state.busy) {
         if (state.busy) return@pointerInput
-        val threshold = swipeThreshold(size.width.toFloat(), density)
-        val previewThreshold = 16.dp.toPx()
+        val threshold = swipeThreshold(density)
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            var crossed = false
-            val pressed = layer.bounds.entries.firstOrNull { it.key != "poster" && it.value.contains(down.position + origin) }?.key
+            if (settling?.isActive == true) {
+                down.consume()
+                return@awaitEachGesture
+            }
+            val viewport = Rect(origin, origin + Offset(size.width.toFloat(), size.height.toFloat()))
+            val initial = SwipeMotion(viewport, layer.bounds.toMap())
+            val pressed = initial.anchors.entries.firstOrNull { it.key != "poster" && it.value.contains(down.position + origin) }?.key
             if (!down.isConsumed && pressed != null && (pressed != "Undo" || state.canUndo)
                 && Reaction.entries.none { it.label == pressed && !allowed(it) }) {
                 layer.preview = Preview(pressed, "Release to select")
             }
             var dragging = false
             var cancelled = false
+            var released: Reaction? = null
             try {
                 while (true) {
                     val event = awaitPointerEvent(PointerEventPass.Initial)
                     val pointer = event.changes.firstOrNull { it.id == down.id } ?: break
                     if (event.changes.size != 1 || pointer.isConsumed) cancelled = true
                     val delta = pointer.position - down.position
-                    if (!dragging && delta.getDistance() > viewConfiguration.touchSlop) {
-                        dragging = true
-                    }
+                    if (delta.getDistance() > viewConfiguration.touchSlop) dragging = true
                     if (dragging || cancelled) event.changes.forEach { it.consume() }
-                    val choice = if (swiping && dragging && !cancelled) swipeChoice(delta.x, delta.y, threshold) else null
-                    val stamp = if (swiping && dragging && !cancelled) swipeChoice(delta.x, delta.y, previewThreshold) else null
-                    if (choice != null) crossed = true
-                    if (dragging || cancelled) layer.preview = stamp?.let {
-                        val distance = maxOf(kotlin.math.abs(delta.x), kotlin.math.abs(delta.y))
-                        Preview(it.label, when {
-                            !allowed(it) -> "Not yet aired"
-                            choice != null -> "Release to confirm"
-                            crossed -> "Release to cancel"
-                            else -> "Keep swiping"
-                        }, distance / threshold)
+                    val moving = swiping && dragging && !cancelled
+                    val choice = if (moving) swipeChoice(delta.x, delta.y, threshold) else null
+                    if (moving) layer.motion = initial.copy(delta = delta)
+                    if (dragging || cancelled) layer.preview = choice?.let {
+                        Preview(it.label, if (allowed(it)) "Release to confirm" else "Not yet aired")
                     }
                     if (!pointer.pressed) {
-                        if (choice != null && allowed(choice)) react(anime.id, choice)
+                        released = choice?.takeIf(::allowed)
                         break
                     }
                 }
             } finally {
-                layer.preview = null
+                val from = layer.motion
+                val action = released
+                if (action == null) layer.preview = null
+                if (from != null) {
+                    val target = when (action) {
+                        Reaction.Good -> Offset(-viewport.width, 0f)
+                        Reaction.Bad -> Offset(viewport.width, 0f)
+                        Reaction.Watch -> Offset(0f, -viewport.height)
+                        Reaction.Nope -> Offset(0f, viewport.height)
+                        null -> Offset.Zero
+                    }
+                    settling = scope.launch {
+                        val exit = action != null
+                        animate(0f, 1f, animationSpec = tween(if (exit) 160 else 180,
+                            easing = if (exit) FastOutLinearInEasing else LinearOutSlowInEasing)) { fraction, _ ->
+                            layer.motion = from.copy(delta = from.delta + (target - from.delta) * fraction,
+                                opacity = if (exit) 1f - fraction else 1f)
+                        }
+                        layer.preview = null
+                        if (action != null) react(anime.id, action)
+                        layer.motion = null
+                    }
+                }
             }
         }
     }
@@ -132,7 +165,7 @@ internal fun DiscoverScreen(
         delay(1200)
         notice = null
     }
-    BoxWithConstraints(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }.then(gestures)) {
+    BoxWithConstraints(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }.then(gestures).clipToBounds().testTag("discover-panel")) {
         val landscape = maxWidth > maxHeight && maxHeight < 380.dp
         val compact = maxHeight < 530.dp || maxWidth < 355.dp
         val gap = if (compact) 8.dp else 13.dp
@@ -170,13 +203,14 @@ internal fun DiscoverScreen(
         val poster = @Composable { modifier: Modifier ->
             DiscoverPoster(anime, modifier.then(layer.locate("poster")), notice, { onDetails(anime, it) }, showGuide)
         }
+        val moving = Modifier.fillMaxSize().then(layer.moving())
         if (landscape) {
-            Row(Modifier.fillMaxSize().padding(horizontal = gap), verticalAlignment = Alignment.CenterVertically) {
+            Row(moving.padding(horizontal = gap), verticalAlignment = Alignment.CenterVertically) {
                 poster(Modifier.weight(1f).fillMaxHeight())
                 controls(Modifier.weight(1f).padding(start = gap))
             }
         } else {
-            Column(Modifier.fillMaxSize().padding(top = gap)) {
+            Column(moving.padding(top = gap)) {
                 poster(Modifier.weight(1f).fillMaxWidth().padding(horizontal = gap))
                 Spacer(Modifier.height(gap - 3.dp))
                 controls(Modifier.fillMaxWidth())

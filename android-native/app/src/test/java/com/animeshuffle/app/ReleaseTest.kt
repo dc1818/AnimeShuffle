@@ -8,10 +8,8 @@ import org.junit.Test
 class ReleaseTest {
     @Test fun releaseUsesFinalDistance() {
         for (scale in listOf(1f, 2f, 3f)) {
-            val limit = swipeThreshold(390 * scale, scale)
-            assertEquals(78 * scale, limit, .001f)
-            assertEquals(64 * scale, swipeThreshold(300 * scale,scale),.001f)
-            assertEquals(88 * scale, swipeThreshold(680 * scale,scale),.001f)
+            val limit = swipeThreshold(scale)
+            assertEquals(72 * scale, limit, .001f)
             for ((dx,dy) in listOf(-1f to 0f,1f to 0f,0f to -1f,0f to 1f)) {
                 assertNotNull(swipeChoice(dx*limit,dy*limit,limit))
                 assertNull(swipeChoice(dx*(limit-1),dy*(limit-1),limit))

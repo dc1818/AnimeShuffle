@@ -15,16 +15,40 @@ import androidx.compose.ui.unit.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
 import com.animeshuffle.app.domain.*
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.*
 
-internal data class Preview(val action: String, val hint: String, val progress: Float? = null, val complete: Boolean = false)
+internal data class Preview(val action: String, val hint: String, val complete: Boolean = false)
+internal data class SwipeMotion(
+    val viewport: Rect,
+    val anchors: Map<String, Rect>,
+    val delta: Offset = Offset.Zero,
+    val opacity: Float = 1f,
+)
+
 internal class ChoiceOverlay {
+    var motion by mutableStateOf<SwipeMotion?>(null)
+
+    // The floating feedback and the card share the same pivot in screen coordinates.
+    fun moving(screen: Boolean = false) = Modifier.graphicsLayer {
+        val m = motion
+        translationX = m?.delta?.x ?: 0f
+        translationY = m?.delta?.y ?: 0f
+        rotationZ = (translationX / density / 20f).coerceIn(-10f, 10f)
+        alpha = m?.opacity ?: 1f
+        transformOrigin = if (screen && m != null && size.width > 0 && size.height > 0)
+            TransformOrigin(m.viewport.center.x / size.width, m.viewport.center.y / size.height)
+        else TransformOrigin.Center
+    }
+
     var preview by mutableStateOf<Preview?>(null)
     val bounds = mutableStateMapOf<String, Rect>()
     fun locate(name: String) = Modifier.onGloballyPositioned { bounds[name] = it.boundsInRoot() }
@@ -37,8 +61,15 @@ internal fun ChoiceLayer(layer: ChoiceOverlay, p: Preview) {
     val icon = choice?.icon ?: if (p.action == "Undo") R.drawable.ic_undo else R.drawable.ic_skip
     val shape = RoundedCornerShape(24.dp)
     val shade = if (android.os.Build.VERSION.SDK_INT >= 31) Color(0xB0061320) else Color(0xCD061320)
-    Box(Modifier.fillMaxSize().background(shade)) {
-        val poster = layer.bounds["poster"]
+    Box(Modifier.fillMaxSize().background(shade))
+    val motion = layer.motion
+    val anchors = motion?.anchors ?: layer.bounds
+    val clip = if (motion == null) Modifier else Modifier.drawWithContent {
+        val r = motion.viewport
+        clipRect(r.left, r.top, r.right, r.bottom) { this@drawWithContent.drawContent() }
+    }
+    Box(Modifier.fillMaxSize().then(clip).then(layer.moving(screen = true))) {
+        val poster = anchors["poster"]
         val density = androidx.compose.ui.platform.LocalDensity.current
         val center = poster?.center
         val panel = if (center != null) Modifier.offset { IntOffset(center.x.toInt(), center.y.toInt()) }
@@ -46,7 +77,7 @@ internal fun ChoiceLayer(layer: ChoiceOverlay, p: Preview) {
         val narrow = poster != null && poster.width < with(density) { 260.dp.toPx() }
         val compact = poster != null && poster.height < with(density) { 225.dp.toPx() }
         val card = @Composable {
-            Column(Modifier.width(if (narrow) 196.dp else 240.dp).clip(shape).background(Color(0xFF0A1C2D))
+            Column(Modifier.width(if (motion != null) 186.dp else if (narrow) 196.dp else 240.dp).clip(shape).background(Color(0xFF0A1C2D))
                 .background(Brush.linearGradient(listOf(color.copy(alpha=.22f), Color.Transparent)))
                 .border(1.dp, color, shape).padding(horizontal=12.dp, vertical=if(compact) 8.dp else 20.dp)
                 .semantics(mergeDescendants=true) { liveRegion = LiveRegionMode.Polite },
@@ -59,15 +90,10 @@ internal fun ChoiceLayer(layer: ChoiceOverlay, p: Preview) {
                 }
                 Text(p.action, fontSize=if(compact) 18.sp else 23.sp, color=color, fontWeight=FontWeight.ExtraBold)
                 Text(p.hint, color=Color.White, fontSize=14.sp)
-                p.progress?.let { f ->
-                    Box(Modifier.width(148.dp).height(4.dp).clip(CircleShape).background(LineColor)) {
-                        Box(Modifier.fillMaxHeight().fillMaxWidth(f.coerceIn(0f,1f)).background(color))
-                    }
-                }
             }
         }
         if(center!=null) Box(panel.size(0.dp).wrapContentSize(unbounded=true)) { card() } else Box(panel) { card() }
-        layer.bounds[p.action]?.let { r ->
+        anchors[p.action]?.let { r ->
             val size = with(density) { r.width.toDp() to r.height.toDp() }
             Box(Modifier.offset { IntOffset(r.left.toInt(),r.top.toInt()) }.size(size.first,size.second),contentAlignment=Alignment.Center) {
                 Box(Modifier.matchParentSize().background(Brush.radialGradient(listOf(color.copy(alpha=.69f),Color.Transparent))))

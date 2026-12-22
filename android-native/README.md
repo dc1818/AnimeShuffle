@@ -21,9 +21,9 @@ The preview variants have independent local storage and debug signing. The live 
 
 ## Mobile layout and controls
 
-In 0.6.0, Discover has a full-width reaction bar with separate outlined Undo and Skip buttons beneath the four reactions. Settings is the last bottom tab. Tap Trailer to see links that open externally in YouTube or the default browser.
+In 0.7.0, Discover has a full-width reaction bar with separate outlined Undo and Skip buttons beneath the four reactions. Settings is the last bottom tab. Tap Trailer to see links that open externally in YouTube or the default browser.
 
-Swipe anywhere between the header and bottom navigation, including over a button. Left records Good, right records Bad, up saves to Watchlist and down records Won’t watch. A directional drag of 16 dp previews the choice. Release to confirm once the drag reaches 20% of the available width, clamped to 64–88 dp. The same distance applies vertically. Slide back below that distance to cancel. Settings can turn swiping off.
+Swipe anywhere between the header and bottom navigation, including over a button. Left records Good, right records Bad, up saves to Watchlist and down records Won’t watch. The artwork, details, reaction buttons, Undo and Skip move together. Horizontal drags tilt the panel by one degree per 20 dp up to 10 degrees. The choice and Release to confirm appear at 72 dp when the dominant axis is at least 1.25 times the other axis. Pull back below the threshold to clear the prompt and release to cancel. A canceled panel returns in 180 ms. A confirmed panel exits in 160 ms. Settings can turn swiping off.
 
 On first use the guide demonstrates all four directions and disappears automatically. Tap Swipe guide to replay it. A tap dismisses the animation, and a swipe can record a reaction immediately. Android 12 and later blur and dim the full app behind the guide. Earlier versions use a darker overlay.
 
@@ -39,6 +39,6 @@ Reactions and saves use the website account. Pending edits are stored in Room an
 
 ## Internal testing
 
-The release bundle uses package `com.animeshuffle.app` and version code 7. Sign it outside the repository with the existing upload key. Install through Google Play internal testing to exercise the verified HTTPS return link at `https://animeshuffle.com/auth/callback`. The preview package names do not match the website association. If the browser stays open after authorization, enable supported links for Anime Shuffle and start the sign-in flow again.
+The release bundle uses package `com.animeshuffle.app` and version code 8. Sign it outside the repository with the existing upload key. Install through Google Play internal testing to exercise the verified HTTPS return link at `https://animeshuffle.com/auth/callback`. The preview package names do not match the website association. If the browser stays open after authorization, enable supported links for Anime Shuffle and start the sign-in flow again.
 
 Verify both direct login and account linking on a Play-installed build. Compare reactions and plans with the website, check that a canceled login leaves guest choices intact, and verify that sign-out returns to the guest profile.
