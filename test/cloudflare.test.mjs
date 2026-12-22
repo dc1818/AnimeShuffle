@@ -788,3 +788,117 @@ test("Cloudflare AI queues saved seen reactions only, never anonymous browsing o
   );
   db.db.close();
 });
+
+test("Android browser fallback returns only to the initiating session, once", async () => {
+  const db = storage();
+  let exchanges = 0;
+  try {
+    const app = createCloudApp(db, env, {
+      interval: 0,
+      fetcher: async (url, options) => {
+        if (!url.includes("/token"))
+          return Response.json({ id: 77, name: "LinkedViewer" });
+        exchanges++;
+        assert.equal(
+          new URLSearchParams(options.body).get("code"),
+          "PROVIDER_CODE",
+        );
+        return Response.json({
+          access_token: "PRIVATE",
+          refresh_token: "PRIVATE",
+          expires_in: 3600,
+        });
+      },
+    });
+    const phone = browser(() => app);
+    const chrome = browser(() => app);
+    const native = { accept: "application/json" };
+    const html = { accept: "text/html,application/xhtml+xml" };
+    async function start(client, headers) {
+      await client.request("/api/session");
+      const { response } = await client.request(
+        "/auth/start",
+        undefined,
+        headers,
+      );
+      const auth = new URL(response.headers.get("location"));
+      assert.equal(
+        auth.searchParams.get("redirect_uri"),
+        env.PUBLIC_ORIGIN + "/auth/callback",
+      );
+      return auth.searchParams.get("state");
+    }
+    const webState = await start(chrome, html);
+    assert.ok(!webState.startsWith("android_"));
+    const state = await start(phone, native);
+    assert.match(state, /^android_/);
+    const path = "/auth/callback?state=" + state;
+    const denied = await app.fetch(
+      new Request(env.PUBLIC_ORIGIN + path + "&error=access_denied", {
+        headers: html,
+      }),
+    );
+    assert.match(await denied.text(), /error=access_denied/);
+    const page = await app.fetch(
+      new Request(env.PUBLIC_ORIGIN + path + "&code=PROVIDER_CODE", {
+        headers: html,
+      }),
+    );
+    assert.equal(page.headers.get("set-cookie"), null);
+    assert.equal(page.headers.get("cache-control"), "no-store");
+    assert.equal(page.headers.get("referrer-policy"), "no-referrer");
+    const text = await page.text();
+    assert.ok(!text.includes("PROVIDER_CODE"));
+    assert.match(text, /scheme=https;package=com\.animeshuffle\.app;end/);
+    const code = text.match(/&amp;code=(handoff\.[\w.-]+)#Intent/)[1];
+    const callback = path + "&code=" + code;
+    const other = browser(() => app);
+    assert.equal(
+      (await other.request(callback)).response.headers.get("location"),
+      "/?auth_error=state",
+    );
+    assert.equal(exchanges, 0);
+    assert.equal(
+      (await phone.request(callback, undefined, native)).response.headers.get(
+        "location",
+      ),
+      "/?connected=1",
+    );
+    assert.equal(
+      (await phone.request("/api/session")).body.account.name,
+      "LinkedViewer",
+    );
+    assert.equal(
+      (await phone.request(callback, undefined, native)).response.headers.get(
+        "location",
+      ),
+      "/?auth_error=state",
+    );
+    assert.equal(exchanges, 1);
+    assert.equal((await chrome.request("/api/session")).body.account, null);
+    assert.equal(
+      (
+        await chrome.request(
+          "/auth/callback?state=" + webState + "&code=PROVIDER_CODE",
+          undefined,
+          html,
+        )
+      ).response.headers.get("location"),
+      "/?connected=1",
+    );
+    const direct = browser(() => app);
+    const directState = await start(direct, native);
+    assert.equal(
+      (
+        await direct.request(
+          "/auth/callback?state=" + directState + "&code=PROVIDER_CODE",
+          undefined,
+          native,
+        )
+      ).response.headers.get("location"),
+      "/?connected=1",
+    );
+  } finally {
+    db.db.close();
+  }
+});

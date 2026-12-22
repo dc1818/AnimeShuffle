@@ -5,7 +5,9 @@
       "namespace": "android_app",
       "package_name": "com.animeshuffle.app",
       "sha256_cert_fingerprints": [
-        "56:D9:40:11:A6:14:7A:37:6E:90:FA:C9:4A:3A:F3:44:8E:FE:EB:1F:A4:B6:2E:AE:CD:A9:50:60:B3:58:F6:CB"
+        "56:D9:40:11:A6:14:7A:37:6E:90:FA:C9:4A:3A:F3:44:8E:FE:EB:1F:A4:B6:2E:AE:CD:A9:50:60:B3:58:F6:CB",
+        "F8:87:45:91:A0:90:94:F6:1A:E7:22:99:F8:85:2C:93:D6:0A:F0:81:86:36:94:AF:C4:BD:72:10:03:1A:4E:29",
+        "52:CA:A8:D1:C9:20:2C:AC:EA:EF:74:D3:5B:BE:4F:3B:48:6C:A3:6C:EC:67:A0:A9:26:58:F9:91:63:28:72:77"
       ]
     }
   }

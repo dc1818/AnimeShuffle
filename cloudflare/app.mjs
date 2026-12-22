@@ -1,3 +1,4 @@
+import { androidReturn, authorizationCode } from "./android-return.mjs";
 import { createAiBudget, TASTE_MODEL } from "../lib/ai-budget.mjs";
 import { createRowUsage, usageRoute } from "../lib/row-usage.mjs";
 import { createSemanticAnalyzer } from "../lib/semantic-enrichment.mjs";
@@ -486,6 +487,8 @@ export function createCloudApp(
           return secure(response);
         }
         encryption = vault(env.TOKEN_ENCRYPTION_KEY);
+        const handoff = androidReturn(req, u, encryption);
+        if (handoff) return secure(handoff);
         const cookieName = origin.startsWith("https:")
           ? "__Host-as_session"
           : "as_session";
@@ -851,7 +854,10 @@ export function createCloudApp(
               503,
             );
           session.oauth = {
-            state: random(),
+            state:
+              (req.headers.get("accept") === "application/json"
+                ? "android_"
+                : "") + random(),
             verifier: random() + random(),
             expires: Date.now() + 600000,
           };
@@ -882,7 +888,11 @@ export function createCloudApp(
             try {
               const tokens = await mal.token({
                 grant_type: "authorization_code",
-                code: u.searchParams.get("code"),
+                code: authorizationCode(
+                  u.searchParams.get("code"),
+                  pending.state,
+                  encryption,
+                ),
                 code_verifier: pending.verifier,
                 redirect_uri: origin + "/auth/callback",
               });
