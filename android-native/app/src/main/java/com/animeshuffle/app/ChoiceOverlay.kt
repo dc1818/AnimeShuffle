@@ -59,7 +59,6 @@ internal fun ChoiceLayer(layer: ChoiceOverlay, p: Preview) {
     val choice = Reaction.entries.find { it.label == p.action }
     val color = choice?.tone ?: AccentColor
     val icon = choice?.icon ?: if (p.action == "Undo") R.drawable.ic_undo else R.drawable.ic_skip
-    val shape = RoundedCornerShape(24.dp)
     val shade = if (android.os.Build.VERSION.SDK_INT >= 31) Color(0xB0061320) else Color(0xCD061320)
     Box(Modifier.fillMaxSize().background(shade))
     val motion = layer.motion
@@ -77,20 +76,7 @@ internal fun ChoiceLayer(layer: ChoiceOverlay, p: Preview) {
         val narrow = poster != null && poster.width < with(density) { 260.dp.toPx() }
         val compact = poster != null && poster.height < with(density) { 225.dp.toPx() }
         val card = @Composable {
-            Column(Modifier.width(if (motion != null) 186.dp else if (narrow) 196.dp else 240.dp).clip(shape).background(Color(0xFF0A1C2D))
-                .background(Brush.linearGradient(listOf(color.copy(alpha=.22f), Color.Transparent)))
-                .border(1.dp, color, shape).padding(horizontal=12.dp, vertical=if(compact) 8.dp else 20.dp)
-                .semantics(mergeDescendants=true) { liveRegion = LiveRegionMode.Polite },
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(Modifier.size(if(compact) 40.dp else 66.dp).background(color, RoundedCornerShape(18.dp)), contentAlignment=Alignment.Center) {
-                    WebsiteIcon(icon,null,HeaderColor,if(compact) 23 else 34)
-                    if (p.complete) Text("✓", Modifier.align(Alignment.BottomEnd).offset(5.dp,5.dp)
-                        .background(PanelColor,CircleShape).border(2.dp,color,CircleShape).padding(horizontal=7.dp, vertical=2.dp),
-                        fontWeight=FontWeight.Bold,color=color)
-                }
-                Text(p.action, fontSize=if(compact) 18.sp else 23.sp, color=color, fontWeight=FontWeight.ExtraBold)
-                Text(p.hint, color=Color.White, fontSize=14.sp)
-            }
+            ChoiceCard(p, if (motion != null) 186.dp else if (narrow) 196.dp else 240.dp, compact)
         }
         if(center!=null) Box(panel.size(0.dp).wrapContentSize(unbounded=true)) { card() } else Box(panel) { card() }
         anchors[p.action]?.let { r ->
@@ -113,5 +99,28 @@ internal fun ChoiceLayer(layer: ChoiceOverlay, p: Preview) {
                 }
             }
         }
+    }
+}
+
+
+@Composable
+internal fun ChoiceCard(p: Preview, width: Dp, compact: Boolean) {
+    val choice = Reaction.entries.find { it.label == p.action }
+    val color = choice?.tone ?: AccentColor
+    val icon = choice?.icon ?: if (p.action == "Undo") R.drawable.ic_undo else R.drawable.ic_skip
+    val shape = RoundedCornerShape(24.dp)
+    Column(Modifier.width(width).clip(shape).background(Color(0xFF0A1C2D))
+        .background(Brush.linearGradient(listOf(color.copy(alpha=.22f), Color.Transparent)))
+        .border(1.dp, color, shape).padding(horizontal=12.dp, vertical=if(compact) 8.dp else 20.dp)
+        .semantics(mergeDescendants=true) { liveRegion = LiveRegionMode.Polite },
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box(Modifier.size(if(compact) 40.dp else 66.dp).background(color, RoundedCornerShape(18.dp)), contentAlignment=Alignment.Center) {
+            WebsiteIcon(icon,null,HeaderColor,if(compact) 23 else 34)
+            if (p.complete) Text("✓", Modifier.align(Alignment.BottomEnd).offset(5.dp,5.dp)
+                .background(PanelColor,CircleShape).border(2.dp,color,CircleShape).padding(horizontal=7.dp, vertical=2.dp),
+                fontWeight=FontWeight.Bold,color=color)
+        }
+        Text(p.action, fontSize=if(compact) 18.sp else 23.sp, color=color, fontWeight=FontWeight.ExtraBold)
+        Text(p.hint, color=Color.White, fontSize=14.sp)
     }
 }

@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
@@ -193,7 +195,7 @@ internal fun Picks(state: ShuffleState, taste: Map<String,Int>, details:(AnimeSu
     val count=state.reactions.size
     var help by rememberSaveable { mutableStateOf(false) }
     var batch by rememberSaveable { mutableIntStateOf(0) }
-    val sorted = remember(state.titles,state.reactions,state.skipped,taste) {
+    val sorted = remember(state.titles,state.reactions,state.skipped,state.mal.statuses,taste) {
         if(count<50) emptyList() else state.available.sortedByDescending { matchScore(it,taste) }
     }
     val start = (batch*25).takeIf { it<sorted.size } ?: 0
@@ -226,37 +228,62 @@ internal fun Picks(state: ShuffleState, taste: Map<String,Int>, details:(AnimeSu
             }
             items(picks,key={it.id}) { anime ->
                 Surface(color=PanelColor,shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,LineColor)) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                        Row(Modifier.fillMaxWidth().clickable { opened=if(opened==anime.id) null else anime.id },
-                            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-                            Text((picks.indexOf(anime)+1).toString(),color=AccentColor)
-                            Cover(anime,40)
-                            Column(Modifier.weight(1f)) { TitleBlock(anime,small=true);Text(facts(anime),fontSize=12.sp,color=MutedColor) }
-                            Text(if(opened==anime.id) "−" else "+")
+                    val feedback = state.confirmation?.takeIf { it.pick && it.animeId == anime.id }
+                    Box {
+                        Column(Modifier.fillMaxWidth().then(if (feedback != null) Modifier.blur(6.dp) else Modifier).padding(12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                            Row(Modifier.fillMaxWidth().clickable(enabled = feedback == null) { opened=if(opened==anime.id) null else anime.id },
+                                verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                                Text((picks.indexOf(anime)+1).toString(),color=AccentColor)
+                                Cover(anime,40)
+                                Column(Modifier.weight(1f)) { TitleBlock(anime,small=true);Text(facts(anime),fontSize=12.sp,color=MutedColor) }
+                                Text(if(opened==anime.id) "−" else "+")
+                            }
+                            if(opened==anime.id) {
+                                HorizontalDivider(color=LineColor)
+                                Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                                    Box(Modifier.clickable {details(anime,"Trailers")},contentAlignment=Alignment.Center) {
+                                        Cover(anime,88)
+                                        Box(Modifier.background(HeaderColor,CircleShape).padding(8.dp)){ WebsiteIcon(R.drawable.ic_play,"Trailers",Color.White,18) }
+                                    }
+                                    Column(Modifier.weight(1f)) {
+                                        TitleBlock(anime)
+                                        Text(matchReason(anime,taste) ?: "Explore a popular title.",color=AccentColor,fontSize=13.sp)
+                                    }
+                                }
+                                TagRows(anime,true)
+                                Text(anime.synopsis,maxLines=3,overflow=TextOverflow.Ellipsis,fontSize=14.sp)
+                                Row {
+                                    TextButton(onClick={details(anime,"Synopsis")}) {Text("More details")}
+                                    TextButton(onClick={details(anime,"Why this pick?")}) {Text("Why this pick?")}
+                                }
+                                Row {
+                                    Reaction.entries.forEach { r ->
+                                        IconButton(onClick={rate(anime.id,r)},modifier=Modifier.weight(1f),
+                                            enabled=!state.busy && (anime.status!="not_yet_aired" || r==Reaction.Watch || r==Reaction.Nope)) {
+                                            WebsiteIcon(r.icon,r.label,r.tone,26)
+                                        }
+                                    }
+                                }
+                            }
                         }
-                        if(opened==anime.id) {
-                            HorizontalDivider(color=LineColor)
-                            Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                                Box(Modifier.clickable {details(anime,"Trailers")},contentAlignment=Alignment.Center) {
-                                    Cover(anime,88)
-                                    Box(Modifier.background(HeaderColor,CircleShape).padding(8.dp)){ WebsiteIcon(R.drawable.ic_play,"Trailers",Color.White,18) }
-                                }
-                                Column(Modifier.weight(1f)) {
-                                    TitleBlock(anime)
-                                    Text(matchReason(anime,taste) ?: "Explore a popular title.",color=AccentColor,fontSize=13.sp)
-                                }
-                            }
-                            TagRows(anime,true)
-                            Text(anime.synopsis,maxLines=3,overflow=TextOverflow.Ellipsis,fontSize=14.sp)
-                            Row {
-                                TextButton(onClick={details(anime,"Synopsis")}) {Text("More details")}
-                                TextButton(onClick={details(anime,"Why this pick?")}) {Text("Why this pick?")}
-                            }
-                            Row {
-                                Reaction.entries.forEach { r ->
-                                    IconButton(onClick={rate(anime.id,r)},modifier=Modifier.weight(1f),
-                                        enabled=!state.busy && (anime.status!="not_yet_aired" || r==Reaction.Watch || r==Reaction.Nope)) {
-                                        WebsiteIcon(r.icon,r.label,r.tone,26)
+                        if (feedback != null) {
+                            Box(Modifier.matchParentSize().background(Color(0xC0061320))
+                                .pointerInput(Unit) { awaitPointerEventScope {
+                                    while (true) awaitPointerEvent().changes.forEach { it.consume() }
+                                } },
+                                contentAlignment = Alignment.Center) {
+                                ChoiceCard(Preview(feedback.action, feedback.hint, complete = true), 210.dp, true)
+                                Row(Modifier.align(Alignment.BottomCenter).padding(12.dp)) {
+                                    Reaction.entries.forEach { r ->
+                                        Box(Modifier.weight(1f).height(48.dp), contentAlignment = Alignment.Center) {
+                                            if (r.label == feedback.action) {
+                                                Box(Modifier.size(46.dp).border(2.dp,r.tone,CircleShape)
+                                                    .padding(4.dp).background(r.tone,CircleShape),
+                                                    contentAlignment = Alignment.Center) {
+                                                    WebsiteIcon(r.icon,null,HeaderColor,24)
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }

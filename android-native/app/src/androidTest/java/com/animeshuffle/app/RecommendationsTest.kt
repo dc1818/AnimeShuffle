@@ -2,6 +2,7 @@ package com.animeshuffle.app
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.*
+import androidx.compose.runtime.mutableStateOf
 import com.animeshuffle.app.data.ReactionRow
 import com.animeshuffle.app.domain.AnimeSummary
 import org.junit.Rule
@@ -18,11 +19,19 @@ class RecommendationsTest {
             titles=listOf(AnimeSummary(51L, "Next title", "TV", 12, "finished_airing", "Sample synopsis", .7f, genres="Drama"))
         )
         var opened = 0L
+        val screen = mutableStateOf(state)
         compose.setContent {
-            AnimeShuffleTheme { Picks(state,mapOf("Drama" to 3),{ a,_ -> opened=a.id },{ _,_ -> },{},{},{}) }
+            AnimeShuffleTheme { Picks(screen.value,mapOf("Drama" to 3),{ a,_ -> opened=a.id },{ id, choice ->
+                screen.value = state.copy(busy=true, confirmation=ChoiceConfirmation(id,choice.label,"Reaction saved",true))
+            },{},{},{}) }
         }
         compose.onNodeWithText("Recommendations").assertExists()
         compose.onNodeWithText("More details").performScrollTo().performClick()
         compose.runOnIdle { assertEquals(51L,opened) }
+        compose.onNodeWithContentDescription("Good").performScrollTo().performClick()
+        compose.onAllNodesWithText("Reaction saved").assertCountEquals(1)
+        compose.onNodeWithContentDescription("Good").assertIsNotEnabled()
+        compose.runOnIdle { screen.value = state.copy(confirmation=ChoiceConfirmation(52,"Good","Reaction saved",true)) }
+        compose.onNodeWithText("Reaction saved").assertDoesNotExist()
     }
 }

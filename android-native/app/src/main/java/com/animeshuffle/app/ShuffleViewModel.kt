@@ -20,6 +20,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
+data class ChoiceConfirmation(val animeId: Long?, val action: String, val hint: String, val pick: Boolean)
+
 data class ShuffleState(
     internal val account: Identity? = null,
     internal val mal: MalLibrary = MalLibrary(),
@@ -29,7 +31,7 @@ data class ShuffleState(
     val signInDestination: String? = null,
     val syncMessage: String = "",
     val syncing: Boolean = false,
-    val confirmation: Pair<String, String>? = null,
+    val confirmation: ChoiceConfirmation? = null,
     val serial: Long = 0,
     val ready: Boolean = false,
     val reactions: List<ReactionRow> = emptyList(),
@@ -251,6 +253,13 @@ class ShuffleViewModel internal constructor(
         }
     }
 
+    // Keep the original card visible and input locked until the saved choice clears.
+    private suspend fun confirm(id: Long?, action: String, hint: String, pick: Boolean = false) {
+        val feedback = ChoiceConfirmation(id, action, hint, pick)
+        mutableState.value = state.value.copy(confirmation = feedback)
+        delay(500)
+    }
+
     private enum class Input { Button, Swipe, Pick }
     fun react(animeId: Long, reaction: Reaction) = record(animeId, reaction, Input.Button)
     fun swipe(animeId: Long, reaction: Reaction) = record(animeId, reaction, Input.Swipe)
@@ -266,19 +275,23 @@ class ShuffleViewModel internal constructor(
             try {
                 val saved = repository.react(guest, anime, reaction)
                 if (profile == guest) history.add(UndoEntry.React(saved))
+                if (profile == guest && input != Input.Swipe) {
+                    confirm(animeId, reaction.label, if (reaction == Reaction.Watch) "Saved to Watchlist" else "Reaction saved",
+                        pick = input == Input.Pick)
+                }
                 val committed = repository.observe(guest).first()
-                if (profile != guest) { mutableState.value = state.value.copy(busy=false); return@launch }
+                if (profile != guest) { mutableState.value = state.value.copy(busy=false, confirmation=null); return@launch }
                 mutableState.value = mutableState.value.copy(
                     reactions = committed, restoredId = null, busy = false, canUndo = true,
                     serial = mutableState.value.serial + 1,
-                    confirmation = if (input == Input.Swipe) null else reaction.label to if (reaction == Reaction.Watch) "Saved to Watchlist" else "Reaction saved",
+                    confirmation = null,
                 )
                 if (!BuildCatalog.isFixture && mutableState.value.current == null) loadMore()
                 scheduleSync()
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
-                mutableState.value = mutableState.value.copy(busy = false, message = "Could not save. Try again.")
+                mutableState.value = mutableState.value.copy(busy = false, confirmation = null, message = "Could not save. Try again.")
             }
         }
     }
@@ -292,16 +305,17 @@ class ShuffleViewModel internal constructor(
             try {
                 val skipped = repository.skip(guest, animeId)
                 history.add(UndoEntry.Skip(skipped))
+                confirm(animeId, "Skip", "Skipped for 7 days")
                 mutableState.value = mutableState.value.copy(
                     skipped = repository.skipped(guest),
-                    restoredId = null, busy = false, canUndo = true, serial = mutableState.value.serial + 1, confirmation = "Skip" to "Skipped for 7 days",
+                    restoredId = null, busy = false, canUndo = true, serial = mutableState.value.serial + 1, confirmation = null,
                 )
                 if (!BuildCatalog.isFixture && mutableState.value.current == null) loadMore()
                 scheduleSync()
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
-                mutableState.value = mutableState.value.copy(busy = false, message = "Could not skip. Try again.")
+                mutableState.value = mutableState.value.copy(busy = false, confirmation = null, message = "Could not skip. Try again.")
             }
         }
     }
@@ -377,19 +391,20 @@ class ShuffleViewModel internal constructor(
                     is UndoEntry.Skip -> repository.undoSkip(last.receipt)
                 }
                 history.removeAt(history.lastIndex)
+                if (restored) confirm(state.value.current?.id, "Undo", "Previous title restored")
                 mutableState.value = mutableState.value.copy(
                     reactions = repository.observe(guest).first(),
                     skipped = repository.skipped(guest),
                     restoredId = if (restored) last.id else null,
                     busy = false, canUndo = history.isNotEmpty(),
-                    serial = mutableState.value.serial + 1, confirmation = if (restored) "Undo" to "Previous title restored" else null,
+                    serial = mutableState.value.serial + 1, confirmation = null,
                     message = if (restored) null else "The choice has already changed.",
                 )
                 scheduleSync()
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
-                mutableState.value = mutableState.value.copy(busy = false, message = "Could not undo. Try again.")
+                mutableState.value = mutableState.value.copy(busy = false, confirmation = null, message = "Could not undo. Try again.")
             }
         }
     }

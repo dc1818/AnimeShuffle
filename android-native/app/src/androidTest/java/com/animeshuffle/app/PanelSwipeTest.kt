@@ -25,9 +25,20 @@ class PanelSwipeTest {
                 ShuffleViewModel(ReactionRepository(db), PublicCatalog(db.localDao()), api, AccountSync(db, api))
             }
             compose.waitUntil(5000) { vm.state.value.ready }
-            compose.runOnIdle { vm.react(requireNotNull(vm.state.value.current).id, Reaction.Good) }
+            val first = requireNotNull(vm.state.value.current).id
+            compose.runOnIdle {
+                vm.react(first, Reaction.Good)
+                vm.react(first, Reaction.Bad)
+            }
+            compose.waitUntil(5000) { vm.state.value.confirmation != null }
+            assertEquals("Good", vm.state.value.confirmation?.action)
+            assertEquals(first, vm.state.value.confirmation?.animeId)
+            assertEquals(first, vm.state.value.current?.id)
+            compose.runOnIdle { vm.react(first, Reaction.Good) }
             compose.waitUntil(5000) { vm.state.value.serial == 1L }
-            assertEquals("Good", vm.state.value.confirmation?.first)
+            assertNull(vm.state.value.confirmation)
+            assertNotEquals(first, vm.state.value.current?.id)
+            assertEquals(1, vm.state.value.reactions.size)
             compose.runOnIdle { vm.swipe(requireNotNull(vm.state.value.current).id, Reaction.Watch) }
             compose.waitUntil(5000) { vm.state.value.serial == 2L }
             assertEquals(1, vm.state.value.watchlist.size)

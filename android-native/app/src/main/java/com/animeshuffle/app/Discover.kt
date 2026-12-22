@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -86,6 +87,8 @@ internal fun DiscoverScreen(
     var origin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     val unreleased = anime.status == "not_yet_aired"
     fun allowed(choice: Reaction) = !unreleased || choice == Reaction.Watch || choice == Reaction.Nope
+    var exited by remember(anime.id) { mutableStateOf(false) }
+    LaunchedEffect(state.busy) { if (!state.busy) exited = false }
     val swipe by rememberUpdatedState(onSwipe)
     val scope = rememberCoroutineScope()
     var settling by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
@@ -108,13 +111,11 @@ internal fun DiscoverScreen(
             }
             val viewport = Rect(origin, origin + Offset(size.width.toFloat(), size.height.toFloat()))
             val initial = SwipeMotion(viewport, layer.bounds.toMap())
-            val pressed = initial.anchors.entries.firstOrNull { it.key != "poster" && it.value.contains(down.position + origin) }?.key
-            if (!down.isConsumed && pressed != null && (pressed != "Undo" || state.canUndo)
-                && Reaction.entries.none { it.label == pressed && !allowed(it) }) {
-                layer.preview = Preview(pressed, "Release to select")
-            }
-            // Let the player own scrubbing and playback controls inside the poster.
-            if (playing && pressed == null) return@awaitEachGesture
+            // Drags across the video rate this title. Leave the player's seek area alone.
+            val poster = initial.anchors["poster"]
+            val point = down.position + origin
+            if (playing && poster != null && poster.contains(point) &&
+                (!swiping || point.y >= poster.bottom - 76.dp.toPx())) return@awaitEachGesture
             var dragging = false
             var cancelled = false
             var released: Reaction? = null
@@ -157,7 +158,10 @@ internal fun DiscoverScreen(
                                 opacity = if (exit) 1f - fraction else 1f)
                         }
                         layer.preview = null
-                        if (action != null) swipe(anime.id, action)
+                        if (action != null) {
+                            exited = true
+                            swipe(anime.id, action)
+                        }
                         layer.motion = null
                     }
                 }
@@ -188,13 +192,13 @@ internal fun DiscoverScreen(
                             }.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Box(Modifier.size(if (compact) 56.dp else 62.dp)
                                 .then(if (highlight) Modifier.border(2.dp, choice.tone, CircleShape) else Modifier)
-                                .padding(4.dp).background(if (enabled) choice.tone else LineColor, CircleShape),
+                                .padding(4.dp).background(if (allowed(choice)) choice.tone else LineColor, CircleShape),
                                 contentAlignment = Alignment.Center) {
                                 WebsiteIcon(choice.icon, null, HeaderColor, if (compact) 23 else 26)
                             }
                             Text(choice.label, fontSize = (if (compact) 11 else 12).sp, lineHeight = 15.sp,
                                 fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp, textAlign = TextAlign.Center,
-                                color = if (highlight) choice.tone else if (enabled) Color.White else MutedColor)
+                                color = if (highlight) choice.tone else if (allowed(choice)) Color.White else MutedColor)
                         }
                     }
                 }
@@ -210,6 +214,7 @@ internal fun DiscoverScreen(
                 playing, { playing = it }, { onDetails(anime, it) }, showGuide)
         }
         val moving = Modifier.fillMaxSize().then(layer.moving())
+            .then(if (exited && state.busy) Modifier.alpha(0f) else Modifier)
         if (landscape) {
             Row(moving.padding(horizontal = gap), verticalAlignment = Alignment.CenterVertically) {
                 poster(Modifier.weight(1f).fillMaxHeight())

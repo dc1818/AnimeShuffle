@@ -97,20 +97,10 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
     )
     val profileName = state.account?.name ?: "Guest"
     val layer = remember { ChoiceOverlay() }
-    var lastSerial by remember { mutableLongStateOf(state.serial) }
-    var confirmed by remember { mutableStateOf<Preview?>(null) }
-    LaunchedEffect(state.serial, route) {
-        confirmed = null
-        if (lastSerial != state.serial) {
-            lastSerial = state.serial
-            if (route == "discover") state.confirmation?.let { (name, hint) ->
-                confirmed = Preview(name, hint, complete = true)
-                kotlinx.coroutines.delay(500)
-                confirmed = null
-            }
-        }
-    }
-    val feedback = if (route == "discover") layer.preview ?: confirmed else null
+    val feedback = if (route == "discover") {
+        layer.preview ?: state.confirmation?.takeIf { !it.pick && it.animeId == state.current?.id }
+            ?.let { Preview(it.action, it.hint, complete = true) }
+    } else null
     val interestsKey = if(state.account == null) "interests" else "interests:"+state.profileKey
     var interests by remember(interestsKey) { mutableStateOf(preferences.getStringSet(interestsKey, emptySet()).orEmpty().toSet()) }
     val taste = remember(state.reactions,state.titles,state.accountTitles,interests,state.cloudGenres) { tasteScores(state, interests + state.cloudGenres) }
@@ -141,7 +131,6 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
     Box(Modifier.fillMaxSize().pointerInput(Unit) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            confirmed = null
             if (guide) {
                 down.consume()
                 guide = false
@@ -248,7 +237,12 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
                 }
             }
         }
-        if (feedback != null && !guide) ChoiceLayer(layer, feedback)
+        if (feedback != null && !guide) {
+            ChoiceLayer(layer, feedback)
+            if (feedback.complete) Box(Modifier.fillMaxSize().pointerInput(Unit) {
+                awaitEachGesture { awaitFirstDown().consume() }
+            })
+        }
         if (guide) {
             BackHandler { guide = false }
             // Compose ignores blur before Android 12. Use a darker scrim there.
