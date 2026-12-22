@@ -1,5 +1,9 @@
 package com.animeshuffle.app
 
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.animeshuffle.app.data.*
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -12,6 +16,27 @@ import org.junit.Test
 class PanelSwipeTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun onlyButtonReactionsRequestAnotherConfirmation() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
+        try {
+            val api = AccountApi(context)
+            val vm = compose.runOnUiThread {
+                ShuffleViewModel(ReactionRepository(db), PublicCatalog(db.localDao()), api, AccountSync(db, api))
+            }
+            compose.waitUntil(5000) { vm.state.value.ready }
+            compose.runOnIdle { vm.react(requireNotNull(vm.state.value.current).id, Reaction.Good) }
+            compose.waitUntil(5000) { vm.state.value.serial == 1L }
+            assertEquals("Good", vm.state.value.confirmation?.first)
+            compose.runOnIdle { vm.swipe(requireNotNull(vm.state.value.current).id, Reaction.Watch) }
+            compose.waitUntil(5000) { vm.state.value.serial == 2L }
+            assertEquals(1, vm.state.value.watchlist.size)
+            assertNull(vm.state.value.confirmation)
+        } finally {
+            db.close()
+        }
+    }
+
     @Test fun dragFromButtonCanCancelOrCommitExactlyOnce() {
         val layer = ChoiceOverlay()
         val actions = mutableListOf<String>()
@@ -20,7 +45,7 @@ class PanelSwipeTest {
         ))
         compose.setContent {
             AnimeShuffleTheme {
-                DiscoverScreen(state, { _, r -> actions.add(r.label) }, {}, {}, { actions.add("Skip") },
+                DiscoverScreen(state, { _, _ -> error("Unexpected tap") }, { _, r -> actions.add(r.label) }, {}, {}, { actions.add("Skip") },
                     {}, layer, true, {}, { _, _ -> })
             }
         }

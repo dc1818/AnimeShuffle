@@ -105,7 +105,7 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
             lastSerial = state.serial
             if (route == "discover") state.confirmation?.let { (name, hint) ->
                 confirmed = Preview(name, hint, complete = true)
-                kotlinx.coroutines.delay(1050)
+                kotlinx.coroutines.delay(500)
                 confirmed = null
             }
         }
@@ -116,12 +116,16 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
     val taste = remember(state.reactions,state.titles,state.accountTitles,interests,state.cloudGenres) { tasteScores(state, interests + state.cloudGenres) }
     var guide by remember { mutableStateOf(false) }
     var openPreferences by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(state.showAccount) {
-        if (state.showAccount) {
-            openPreferences = false
-            if (route != "settings") nav.navigate("settings") { popUpTo("discover") }
-            viewModel.accountShown()
+    LaunchedEffect(state.signInDestination) {
+        val destination = state.signInDestination ?: return@LaunchedEffect
+        openPreferences = false
+        if (nav.currentDestination?.route != destination) {
+            nav.navigate(destination) {
+                popUpTo("discover")
+                launchSingleTop = true
+            }
         }
+        viewModel.signInDestinationShown(destination)
     }
     val cardReady = state.ready && state.current != null && state.detail == null
     LaunchedEffect(route, cardReady) {
@@ -214,7 +218,7 @@ fun AnimeShuffleApp(viewModel: ShuffleViewModel) {
                 Box(Modifier.fillMaxSize().background(CanvasColor.copy(alpha = .37f)))
                 NavHost(navController = nav, startDestination = "discover", modifier = Modifier.fillMaxSize()) {
                     composable("discover") {
-                        DiscoverScreen(state, viewModel::react, viewModel::undo, viewModel::initialize,
+                        DiscoverScreen(state, viewModel::react, viewModel::swipe, viewModel::undo, viewModel::initialize,
                             viewModel::skip, viewModel::loadMore, layer, swiping, { guide = true }, ::showAnime)
                     }
                     composable("watchlist") {

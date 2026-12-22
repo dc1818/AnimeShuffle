@@ -26,7 +26,7 @@ data class ShuffleState(
     val profileKey: String = "",
     val accountTitles: List<AnimeSummary> = emptyList(),
     val cloudGenres: Set<String> = emptySet(),
-    val showAccount: Boolean = false,
+    val signInDestination: String? = null,
     val syncMessage: String = "",
     val syncing: Boolean = false,
     val confirmation: Pair<String, String>? = null,
@@ -57,7 +57,13 @@ data class ShuffleState(
     val unsent get() = siteSaves.map { it.animeId }.filterNot { it in mal.statuses }.toSet()
 }
 
-class ShuffleViewModel internal constructor(private val repository: ReactionRepository, private val catalog: PublicCatalog, private val api: AccountApi, private val cloud: AccountSync) : ViewModel() {
+class ShuffleViewModel internal constructor(
+    private val repository: ReactionRepository,
+    private val catalog: PublicCatalog,
+    private val api: AccountApi,
+    private val cloud: AccountSync,
+    private val accountsEnabled: Boolean = !BuildCatalog.isFixture,
+) : ViewModel() {
     private val mutableState = MutableStateFlow(ShuffleState(titles = BuildCatalog.titles()))
     val state = mutableState.asStateFlow()
     private var profile: ProfileKey? = null
@@ -130,7 +136,7 @@ class ShuffleViewModel internal constructor(private val repository: ReactionRepo
 
     // Serialize session rotation and cloud requests. Local edits remain usable during background sync.
     private fun accountTask(blocking: Boolean = true, task: suspend () -> Unit) {
-        if(BuildCatalog.isFixture || !state.value.ready || (blocking && state.value.busy)) return
+        if(!accountsEnabled || !state.value.ready || (blocking && state.value.busy)) return
         if(blocking) mutableState.value = state.value.copy(busy=true)
         viewModelScope.launch {
             cloudLock.withLock {
@@ -174,17 +180,22 @@ class ShuffleViewModel internal constructor(private val repository: ReactionRepo
         mutableState.value=state.value.copy(syncMessage="Approve access on MyAnimeList and return here.")
         launch(url)
     }
-    fun accountShown() {
-        mutableState.value = state.value.copy(showAccount=false)
+    fun signInDestinationShown(destination: String) {
+        if (state.value.signInDestination == destination)
+            mutableState.value = state.value.copy(signInDestination = null)
     }
     fun callback(url: Uri) {
-        mutableState.value = state.value.copy(showAccount=true)
+        mutableState.value = state.value.copy(signInDestination = "settings")
         if(!state.value.ready) { pendingCallback=url; return }
         accountTask {
             if(!api.matches(url)) throw AccountError("This sign-in has expired or started elsewhere. Please start again in Settings.")
             val connected = withContext(Dispatchers.IO) { api.finishMal(url) }
             activate(connected)
             fetchCloud(true)
+            // Only an interactive MyAnimeList return can dismiss Settings.
+            if (state.value.account?.id == connected.id && state.value.account?.linked == true) {
+                mutableState.value = state.value.copy(signInDestination = "discover", detail = null)
+            }
         }
     }
     fun unlink() = accountTask {
@@ -240,12 +251,14 @@ class ShuffleViewModel internal constructor(private val repository: ReactionRepo
         }
     }
 
-    fun react(animeId: Long, reaction: Reaction) = record(animeId, reaction, false)
-    fun ratePick(animeId: Long, reaction: Reaction) = record(animeId, reaction, true)
-    private fun record(animeId: Long, reaction: Reaction, pick: Boolean) {
+    private enum class Input { Button, Swipe, Pick }
+    fun react(animeId: Long, reaction: Reaction) = record(animeId, reaction, Input.Button)
+    fun swipe(animeId: Long, reaction: Reaction) = record(animeId, reaction, Input.Swipe)
+    fun ratePick(animeId: Long, reaction: Reaction) = record(animeId, reaction, Input.Pick)
+    private fun record(animeId: Long, reaction: Reaction, input: Input) {
         val currentState = mutableState.value
         val guest = profile ?: return
-        val anime = (if (pick) currentState.available.firstOrNull { it.id == animeId } else currentState.current) ?: return
+        val anime = (if (input == Input.Pick) currentState.available.firstOrNull { it.id == animeId } else currentState.current) ?: return
         if (currentState.busy || anime.id != animeId) return
         if (anime.status == "not_yet_aired" && reaction in listOf(Reaction.Good, Reaction.Bad)) return
         mutableState.value = currentState.copy(busy = true, message = null)
@@ -258,7 +271,7 @@ class ShuffleViewModel internal constructor(private val repository: ReactionRepo
                 mutableState.value = mutableState.value.copy(
                     reactions = committed, restoredId = null, busy = false, canUndo = true,
                     serial = mutableState.value.serial + 1,
-                    confirmation = reaction.label to if (reaction == Reaction.Watch) "Saved to Watchlist" else "Reaction saved",
+                    confirmation = if (input == Input.Swipe) null else reaction.label to if (reaction == Reaction.Watch) "Saved to Watchlist" else "Reaction saved",
                 )
                 if (!BuildCatalog.isFixture && mutableState.value.current == null) loadMore()
                 scheduleSync()

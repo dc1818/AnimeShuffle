@@ -51,6 +51,7 @@ internal val Reaction.icon get() = when (this) {
 internal fun DiscoverScreen(
     state: ShuffleState,
     onReact: (Long, Reaction) -> Unit,
+    onSwipe: (Long, Reaction) -> Unit,
     onUndo: () -> Unit,
     onRetry: () -> Unit,
     onSkip: (Long) -> Unit,
@@ -83,7 +84,7 @@ internal fun DiscoverScreen(
     var origin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     val unreleased = anime.status == "not_yet_aired"
     fun allowed(choice: Reaction) = !unreleased || choice == Reaction.Watch || choice == Reaction.Nope
-    val react by rememberUpdatedState(onReact)
+    val swipe by rememberUpdatedState(onSwipe)
     val scope = rememberCoroutineScope()
     var settling by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     DisposableEffect(anime.id, swiping, state.busy) {
@@ -152,7 +153,7 @@ internal fun DiscoverScreen(
                                 opacity = if (exit) 1f - fraction else 1f)
                         }
                         layer.preview = null
-                        if (action != null) react(anime.id, action)
+                        if (action != null) swipe(anime.id, action)
                         layer.motion = null
                     }
                 }
